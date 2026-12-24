@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 'bold' },
   gold: { color: GOLD, fontWeight: 'bold' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 10 },
-  tabs: { flexDirection: 'row', backgroundColor: GREEN, paddingVertical: 12 },
+  tabs: { flexDirection: 'row', backgroundColor: GREEN, paddingTop: 12, paddingBottom: 34} ,
   tabBtn: { flex: 1, alignItems: 'center' },
   tabText: { color: '#ccc' },
   tabActive: { color: GOLD, fontWeight: 'bold' },
