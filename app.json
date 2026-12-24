@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rizwan Public School",
     "slug": "rizwan-public-school","owner": "rpssarrian123s-team",
-    "version": "1.0.0",
+    "version": "1.0.0","extra": { "eas": { "projectId": "47f99902-25f7-4b17-a1a1-36ba5b0dd89c" } },
     "orientation": "portrait",
     "scheme": "rizwanpublicschool",
     "userInterfaceStyle": "light",
