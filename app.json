@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Rizwan Public School",
+    "slug": "rizwan-public-schools",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "rizwanpublicschool",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.rizwanpublic.school",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B6E4F"
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rizwanpublic.school"
+    }
+  }
+}
