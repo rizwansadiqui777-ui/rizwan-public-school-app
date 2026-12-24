@@ -117,7 +117,7 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.tabs}>
-        {[['dashboard','ڈیش بورڈ'],['students','طلبہ'],['add','نیا داخلہ'],['classes','کلاسز']].map(([k,label]) => (
+      {[['dashboard','Dashboard'],['students','Students'],['admission','Admission'],['classes','Classes']].map(([k,label]) => (
           <TouchableOpacity key={k} onPress={() => setTab(k)} style={styles.tabBtn}>
             <Text style={[styles.tabText, tab === k && styles.tabActive]}>{label}</Text>
           </TouchableOpacity>
