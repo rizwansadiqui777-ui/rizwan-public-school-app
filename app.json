@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Rizwan Public School",
-    "slug": "rizwan-public-school",
+    "slug": "rizwan-public-school","owner": "rpssarrian123s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "rizwanpublicschool",
