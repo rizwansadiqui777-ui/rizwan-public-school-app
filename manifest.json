@@ -1,0 +1,17 @@
+{
+  "name": "Rizwan Public School",
+  "short_name": "RPS Fee",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#DCEBFA",
+  "theme_color": "#0A4DA2",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230A4DA2'/><text x='50' y='66' font-size='42' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>RPS</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
