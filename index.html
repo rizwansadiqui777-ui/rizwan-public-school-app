@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rizwan Public School</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial}body{margin:0;background:linear-gradient(#DCEBFA,#EAF3FC);color:#1B365D}
+.wrap{max-width:430px;margin:auto;padding:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #0002}
+.head{text-align:center}.logo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #D4AF37;cursor:pointer;background:#E7EFFA}
+h1{margin:8px 0 2px;font-size:29px;font-weight:900;background:linear-gradient(#ff3333,#990000);-webkit-background-clip:text;color:transparent;filter:drop-shadow(1px 1px #FFD700) drop-shadow(2px 3px #0005)}
+.sub{font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{border:0;border-radius:13px;padding:13px 8px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0A4DA2,#1565C0);color:#fff}
+.fin{background:linear-gradient(135deg,#2B59C3,#5B21B6)}.bar{background:linear-gradient(135deg,#0A4DA2,#1565C0);color:#fff;border-radius:14px;padding:13px;display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.bar button{background:#ffffff33;padding:7px 11px}.tile{border-radius:15px;padding:16px;min-height:96px;cursor:pointer}.tile b{display:block;font-size:16px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #bcd;border-radius:11px;font-size:15px}
+.kpi{border-radius:14px;padding:14px}.kpi b{font-size:19px;display:block;margin-top:5px}
+.prog{height:15px;background:#e5eaf1;border-radius:20px;overflow:hidden}.prog div{height:100%;background:#1B7A3E}
+.item{border:1px solid #dde7f2;border-radius:14px;padding:13px;margin:10px 0}.row{display:flex;gap:7px}.row button{flex:1}
+.edit{background:#e67e22}.del{background:#c0392b}.green{background:#1B7A3E}.gray{background:#607d8b}
+.badge{padding:3px 8px;border-radius:12px;font-size:12px;font-weight:800}.in{background:#E4F5E6;color:#1B7A3E}.out{background:#FCE8EC;color:#9E1B32}
+@media print{body{background:#fff}.noprint{display:none}.wrap{max-width:none}.card{box-shadow:none;border:2px solid #1B365D}}
+</style></head><body><div class="wrap" id="app"></div>
+<input type="file" id="logoFile" accept="image/*" hidden>
+<script>
+let S=JSON.parse(localStorage.rps||'null')||{logo:'',session:'2026-27',classes:[{id:1,name:'1st',fee:2000},{id:2,name:'2nd',fee:2000},{id:3,name:'3rd',fee:2000},{id:4,name:'4th',fee:2000},{id:5,name:'5th',fee:2000}],students:[],txns:[],seq:1};
+let view='home',editId=null,txnFilter='All',search='';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>localStorage.rps=JSON.stringify(S), rs=n=>'Rs. '+Number(n||0).toLocaleString();
+const paid=id=>S.txns.filter(t=>t.studentId==id&&t.type=='in').reduce((a,t)=>a+ +t.amount,0);
+const due=s=>Math.max(0,(+s.fee||0)-(+s.discount||0)-paid(s.id));
+function totals(){let fee=S.students.reduce((a,s)=>a+(+s.fee||0)-(+s.discount||0),0),col=S.students.reduce((a,s)=>a+paid(s.id),0);
+let inn=S.txns.filter(t=>t.type=='in').reduce((a,t)=>a+ +t.amount,0),out=S.txns.filter(t=>t.type=='out').reduce((a,t)=>a+ +t.amount,0);
+return{fee,col,out:Math.max(0,fee-col),pct:fee?Math.round(col/fee*100):0,inn,paidOut:out,net:inn-out}}
+function go(v){view=v;history.pushState({v},'');render()}
+onpopstate=e=>{view=e.state?.v||'home';render()};
+function header(){return `<div class="card head"><img class="logo" src="${S.logo||'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22><text y=%2255%22 font-size=%2240%22>🎓</text></svg>'}" onclick="logoFile.click()" title="Upload logo">
+<h1>Rizwan Public School</h1><div class="sub">Fee Management System</div><small>📷 Logo پر tap کر کے تبدیل کریں</small></div>`}
+logoFile.onchange=e=>{let r=new FileReader();r.onload=()=>{S.logo=r.result;save();render()};r.readAsDataURL(e.target.files[0])};
+function nav(){return `<div class="noprint"><div class="grid3"><button onclick="go('home')">Dashboard</button><button onclick="go('students')">Students</button><button onclick="go('classes')">Classes</button></div>
+<div class="grid" style="margin-top:8px"><button onclick="go('cards')">Fee Cards</button><button class="fin" onclick="go('finance')">Finance</button></div></div>`}
+function bar(t){return `<div class="bar noprint"><span><button onclick="history.back()">←</button> ${t}</span><button onclick="go('home')">⌂</button></div>`}
+function render(){let t=totals(),h=header()+nav();
+if(view=='home'){h+=`<div class="card"><div class="bar"><span>🪙 Finance</span><span>${S.session}</span></div><br>
+<div class="grid">
+<div class="kpi" style="background:#E7EFFA">Total Students<b>${S.students.length}</b></div>
+<div class="kpi" style="background:#ECE6FA">Total Fee<b>${rs(t.fee)}</b></div>
+<div class="kpi" style="background:#E4F5E6">Collected<b>${rs(t.col)} (${t.pct}%)</b></div>
+<div class="kpi" style="background:#FCE8EC">Outstanding<b>${rs(t.out)}</b></div></div>
+<p><b>Fee Collection Progress ${t.pct}%</b></p><div class="prog"><div style="width:${t.pct}%"></div></div><br>
+<div class="grid"><button onclick="go('collect')">Collect Fee</button><button onclick="go('report')">Fee Report</button>
+<button onclick="go('defaulters')">Defaulters</button><button onclick="go('txns')">Transactions</button></div></div>`}
+if(view=='finance'){let tiles=[['Finance Dashboard','Overview, Income vs Expense & Net Balance','#E7EFFA','report'],['Collect Fee','Receive Student Fee & Print Receipt','#E4F5E6','collect'],['Fee Cards','View / Print Modern Fee Cards','#ECE6FA','cards'],['Fee Report','Collection, Dues & Daily Cash Book','#FDF1E2','report'],['Defaulters','Students with Due Fee & Reminders','#FCE8EC','defaulters'],['Transactions','Money In (From) & Money Out (To)','#E8F1FC','txns'],['Fee Structure','Define Classes, Fees & Discounts','#E3F4EE','classes'],['Finance Settings','Sessions, Backup & Restore','#EFE8FC','settings']];
+h+=`<div class="card">${bar('🪙 Finance')}<br><div class="grid">${tiles.map(x=>`<div class="tile" style="background:${x[2]}" onclick="go('${x[3]}')"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div></div>`}
+if(view=='students'){let e=S.students.find(s=>s.id==editId)||{};
+h+=`<div class="card">${bar('Students')}<h3>${editId?'Edit':'Add'} Student</h3>
+<input id="name" placeholder="Student name" value="${esc(e.name)}"><input id="father" placeholder="Father name" value="${esc(e.father)}">
+<input id="roll" placeholder="Roll No" value="${esc(e.roll)}"><input id="phone" placeholder="Mobile / WhatsApp" value="${esc(e.phone)}">
+<select id="cls" onchange="fee.value=S.classes.find(c=>c.name==this.value)?.fee||0">${S.classes.map(c=>`<option ${e.cls==c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<input id="fee" type="number" placeholder="Monthly fee" value="${e.fee??(S.classes[0]?.fee||0)}">
+<input id="discount" type="number" placeholder="Discount" value="${e.discount||0}">
+<button class="green" style="width:100%" onclick="saveStudent()">${editId?'Update Student':'Add Student'}</button>
+<input placeholder="Search student" oninput="search=this.value;renderList()" id="q" value="${esc(search)}"><div id="list"></div></div>`}
+if(view=='classes'){h+=`<div class="card">${bar('Classes & Fee Structure')}
+<input id="cname" placeholder="Class name e.g. 6th"><input id="cfee" type="number" placeholder="Monthly fee">
+<button class="green" style="width:100%" onclick="addClass()">Add Class</button>
+${S.classes.map(c=>`<div class="item"><b>${esc(c.name)}</b> - ${rs(c.fee)}<br><small>${S.students.filter(s=>s.cls==c.name).length} students</small>
+<div class="row"><button class="edit" onclick="editClass(${c.id})">✏️ Edit</button><button class="del" onclick="delClass(${c.id})">🗑 Delete</button></div></div>`).join('')}</div>`}
+if(view=='collect'){h+=`<div class="card">${bar('Collect Fee')}
+<select id="sid" onchange="showDue()">${S.students.map(s=>`<option value="${s.id}">${esc(s.name)} - ${esc(s.cls)} - Roll ${esc(s.roll)}</option>`).join('')}</select>
+<div id="dueInfo"></div><input id="amt" type="number" placeholder="Amount received">
+<select id="method"><option>Cash</option><option>Bank Transfer</option><option>EasyPaisa</option><option>JazzCash</option></select>
+<input id="date" type="date" value="${new Date().toISOString().slice(0,10)}">
+<button class="green" style="width:100%" onclick="collect()">Receive Fee & Create Receipt</button></div>`}
+if(view=='cards'||view=='defaulters'){let list=view=='cards'?S.students:S.students.filter(s=>due(s)>0);
+h+=`<div class="card">${bar(view=='cards'?'Fee Cards':'Defaulters')}${list.length?'':'<p>No record found.</p>'}
+${list.map(s=>`<div class="item"><b>${esc(s.name)}</b> (${esc(s.cls)}, Roll ${esc(s.roll)})<br>Father: ${esc(s.father)}<br>
+Fee: ${rs(s.fee)} | Paid: ${rs(paid(s.id))} | <b>Due: ${rs(due(s))}</b><br>
+<span class="badge ${due(s)==0?'in':'out'}">${due(s)==0?'PAID':paid(s.id)?'PARTIAL':'DUE'}</span>
+<div class="row noprint"><button onclick="printCard(${s.id})">🖨 Print Card</button>
+<button class="gray" onclick="navigator.clipboard.writeText('Assalamualaikum, ${esc(s.name)} ki fee ${rs(due(s))} baqaya hai. Rizwan Public School');alert('Reminder copied')">Copy Reminder</button></div></div>`).join('')}</div>`}
+if(view=='txns'){let list=S.txns.filter(t=>(txnFilter=='All'||t.type==txnFilter)&&(t.party+t.cat+t.voucher).toLowerCase().includes(search.toLowerCase()));
+h+=`<div class="card">${bar('Transactions')}<p>Received: <b>${rs(t.inn)}</b><br>Paid: <b>${rs(t.paidOut)}</b><br>Net Cash: <b>${rs(t.net)}</b></p>
+<select id="ttype"><option value="in">Money In / Received</option><option value="out">Money Out / Paid</option></select>
+<input id="tcat" placeholder="Category: Donation, Salary, Bills..."><input id="tparty" placeholder="From whom / To whom">
+<input id="tamt" type="number" placeholder="Amount"><select id="tmethod"><option>Cash</option><option>Bank Transfer</option><option>EasyPaisa</option><option>JazzCash</option></select>
+<input id="tdate" type="date" value="${new Date().toISOString().slice(0,10)}"><input id="trem" placeholder="Remarks">
+<button class="green" style="width:100%" onclick="addTxn()">Add Transaction</button>
+<div class="grid3" style="margin-top:10px"><button onclick="txnFilter='All';render()">All</button><button onclick="txnFilter='in';render()">Received</button><button onclick="txnFilter='out';render()">Paid</button></div>
+<input placeholder="Search name/category/voucher" value="${esc(search)}" oninput="search=this.value;render()">
+${list.map(x=>`<div class="item"><span class="badge ${x.type}">${x.type=='in'?'↓ From':'↑ To'}: ${esc(x.party)}</span>
+<br><b>${rs(x.amount)}</b> - ${esc(x.cat)}<br><small>${x.voucher} | ${x.date} | ${x.method} ${esc(x.remarks||'')}</small>
+<div class="row"><button class="edit" onclick="editTxn(${x.id})">✏️ Edit</button><button class="del" onclick="delTxn(${x.id})">🗑 Delete</button></div></div>`).join('')}</div>`}
+if(view=='report'){h+=`<div class="card">${bar('Fee Report')}<p>Total Fee: <b>${rs(t.fee)}</b><br>Collected: <b>${rs(t.col)} (${t.pct}%)</b><br>
+Outstanding: <b>${rs(t.out)}</b><br>Total Received: <b>${rs(t.inn)}</b><br>Total Paid: <b>${rs(t.paidOut)}</b><br>Net Cash in Hand: <b>${rs(t.net)}</b></p>
+<button onclick="window.print()">🖨 Print Report</button></div>`}
+if(view=='settings'){h+=`<div class="card">${bar('Finance Settings')}
+<label>Academic Session</label><input id="sess" value="${esc(S.session)}">
+<button class="green" style="width:100%" onclick="S.session=sess.value;save();alert('Saved');render()">Save Session</button><br><br>
+<button style="width:100%" onclick="downloadBackup()">⬇ Export JSON Backup</button><br><br>
+<label>Import Backup</label><input type="file" accept=".json" onchange="importBackup(event)"></div>`}
+app.innerHTML=h;if(view=='students')renderList();if(view=='collect')showDue()}
+function renderList(){let list=S.students.filter(s=>(s.name+s.father+s.cls).toLowerCase().includes(search.toLowerCase()));
+$('list').innerHTML=list.map(s=>`<div class="item"><b>${esc(s.name)}</b> - ${esc(s.cls)} - Roll ${esc(s.roll)}<br>
+Father: ${esc(s.father)} | ${esc(s.phone)}<br>Fee ${rs(s.fee)} | Paid ${rs(paid(s.id))} | Due <b>${rs(due(s))}</b>
+<div class="row"><button class="edit" onclick="editId=${s.id};render();scrollTo(0,0)">✏️ Edit</button>
+<button class="del" onclick="delStudent(${s.id})">🗑 Delete</button></div></div>`).join('')||'<p>No student found.</p>'}
+function saveStudent(){if(!name.value.trim())return alert('Student name likhen');
+let d={name:name.value,father:father.value,roll:roll.value,phone:phone.value,cls:cls.value,fee:+fee.value||0,discount:+discount.value||0};
+if(editId)Object.assign(S.students.find(s=>s.id==editId),d);else S.students.push({id:Date.now(),...d});
+editId=null;save();render();alert('Student saved')}
+function delStudent(id){if(confirm('Delete this student and linked fee records?')){S.students=S.students.filter(s=>s.id!=id);S.txns=S.txns.filter(t=>t.studentId!=id);save();render()}}
+function addClass(){if(!cname.value)return alert('Class name likhen');S.classes.push({id:Date.now(),name:cname.value,fee:+cfee.value||0});save();render()}
+function editClass(id){let c=S.classes.find(x=>x.id==id),n=prompt('Class name',c.name);if(n==null)return;let f=prompt('Monthly fee',c.fee);if(f==null)return;
+S.students.forEach(s=>{if(s.cls==c.name)s.cls=n});c.name=n;c.fee=+f||0;save();render()}
+function delClass(id){let c=S.classes.find(x=>x.id==id);if(S.students.some(s=>s.cls==c.name))return alert('Is class mein students hain, pehle unhen edit/delete karen');
+if(confirm('Delete class?')){S.classes=S.classes.filter(x=>x.id!=id);save();render()}}
+function showDue(){let s=S.students.find(x=>x.id==sid.value);if(s)dueInfo.innerHTML=`<p>Fee: ${rs(s.fee)} | Discount: ${rs(s.discount)} | Paid: ${rs(paid(s.id))}<br><b>Balance Due: ${rs(due(s))}</b></p>`}
+function collect(){let s=S.students.find(x=>x.id==sid.value);if(!s||+amt.value<=0)return alert('Student aur amount select karen');
+S.txns.unshift({id:Date.now(),type:'in',cat:'Fee Income',party:`${s.name} (${s.cls}, Roll ${s.roll})`,amount:+amt.value,method:method.value,date:date.value,voucher:'RPS-2026-'+String(S.seq++).padStart(4,'0'),studentId:s.id,remarks:''});
+save();alert('Fee received. Transaction auto-created.');go('cards')}
+function addTxn(){if(tcat.value.toLowerCase().includes('fee income'))return alert('Fee Income sirf Collect Fee se add karen, taake double counting na ho');
+if(!tparty.value||+tamt.value<=0)return alert('Name aur amount likhen');
+S.txns.unshift({id:Date.now(),type:ttype.value,cat:tcat.value||'Other',party:tparty.value,amount:+tamt.value,method:tmethod.value,date:tdate.value,voucher:'RPS-2026-'+String(S.seq++).padStart(4,'0'),remarks:trem.value});save();render()}
+function editTxn(id){let x=S.txns.find(t=>t.id==id),a=prompt('Amount',x.amount);if(a==null)return;let p=prompt(x.type=='in'?'From whom':'To whom',x.party);if(p==null)return;
+x.amount=+a||0;x.party=p;save();render();alert('Updated. Totals recalculated.')}
+function delTxn(id){if(confirm('Delete transaction? Totals update ho jayenge.')){S.txns=S.txns.filter(t=>t.id!=id);save();render()}}
+function printCard(id){let s=S.students.find(x=>x.id==id);document.body.innerHTML=`<div class="wrap"><div class="card">${header()}
+<h2 style="text-align:center">FEE CARD - ${S.session}</h2><p>Date: ${new Date().toLocaleDateString()}</p>
+<table border="1" cellspacing="0" cellpadding="9" width="100%"><tr><td>Student</td><td>${esc(s.name)}</td></tr>
+<tr><td>Father</td><td>${esc(s.father)}</td></tr><tr><td>Class / Roll</td><td>${esc(s.cls)} / ${esc(s.roll)}</td></tr>
+<tr><td>Total Fee</td><td>${rs(s.fee)}</td></tr><tr><td>Discount</td><td>${rs(s.discount)}</td></tr>
+<tr><td>Paid</td><td>${rs(paid(s.id))}</td></tr><tr><td><b>Remaining</b></td><td><b>${rs(due(s))}</b></td></tr></table>
+<h2 style="text-align:center">${due(s)==0?'PAID':paid(s.id)?'PARTIAL':'DUE'}</h2>
+<p>Prepared By: __________ &nbsp;&nbsp; Principal / Stamp: __________</p>
+<button class="noprint" onclick="window.print()">Print / Save PDF</button>
+<button class="noprint" onclick="location.reload()">Back</button></div></div>`}
+function downloadBackup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='RPS-Backup.json';a.click()}
+function importBackup(e){let r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();render();alert('Backup restored')}catch{alert('Invalid backup file')}};r.readAsText(e.target.files[0])}
+history.replaceState({v:'home'},'');render();
+</script></body></html>
