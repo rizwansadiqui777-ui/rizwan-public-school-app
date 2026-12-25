@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rizwan Public School</title>
+  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0A4DA2">
 <style>
 *{box-sizing:border-box;font-family:Inter,system-ui,Arial}body{margin:0;background:linear-gradient(#DCEBFA,#EAF3FC);color:#1B365D}
 .wrap{max-width:430px;margin:auto;padding:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #0002}
@@ -136,3 +137,4 @@ function downloadBackup(){let a=document.createElement('a');a.href=URL.createObj
 function importBackup(e){let r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();render();alert('Backup restored')}catch{alert('Invalid backup file')}};r.readAsText(e.target.files[0])}
 history.replaceState({v:'home'},'');render();
 </script></body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
