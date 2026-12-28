@@ -1,147 +1,226 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rizwan Public School - Fee Management</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rizwan Public School</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#DCEBFA;padding:14px}
-.wrap{max-width:760px;margin:auto}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0002}
-.header{text-align:center}.logo{width:84px;height:84px;border-radius:50%;background:#0A4DA2;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;margin:auto;overflow:hidden;border:3px solid #D4AF37;cursor:pointer}
-.logo img{width:100%;height:100%;object-fit:cover}h1{color:#C8102E;margin:8px 0 2px;text-shadow:1px 2px #FFD700}.sub{color:#1B365D;font-weight:bold;font-size:18px}
-.saved{color:#1B7A3E;font-size:12px;font-weight:bold;margin-top:5px}
-.row{display:flex;gap:8px;margin-bottom:8px}.btn{flex:1;background:#0A4DA2;color:#fff;border:0;border-radius:13px;padding:14px 6px;font-weight:bold;font-size:15px;cursor:pointer}
-.purple{background:#5B21B6}.red{background:#C8102E}.green{background:#1B7A3E}
-.bar{background:#0A4DA2;color:#fff;border-radius:12px;padding:13px;display:flex;justify-content:space-between;margin-bottom:12px;font-weight:bold}
-.bar span{cursor:pointer}.grid{display:flex;flex-wrap:wrap;justify-content:space-between}
-.kpi{width:48%;border-radius:14px;padding:14px;margin-bottom:10px}.kpi b{font-size:19px;color:#1B365D}
-.tile{width:48%;border:0;border-radius:16px;padding:18px 8px;margin-bottom:10px;cursor:pointer}.tile b{font-size:16px}.tile div{font-size:12px;color:#64748B;margin-top:5px}
-input,select,textarea{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:12px;margin-bottom:10px;font-size:15px;background:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1px solid #0A4DA2;color:#0A4DA2;background:#fff;border-radius:20px;padding:8px 13px;font-weight:bold;cursor:pointer}
-.chip.on{background:#0A4DA2;color:#fff}.list{background:#F1F5F9;border-radius:10px;padding:12px;margin-bottom:8px}
-.track{height:14px;background:#E2E8F0;border-radius:8px;overflow:hidden}.fill{height:14px;background:#1B7A3E}
-.strip{display:flex;background:#E8F1FC;border-radius:12px;padding:12px;margin:12px 0;text-align:center;font-weight:bold;color:#1B365D}
-.strip div{flex:1}.empty{text-align:center;color:#64748B;padding:14px}.feecard{border:2px solid #0A4DA2}
-@media print{body{background:#fff;padding:0}.noprint{display:none!important}.card{box-shadow:none}}
-</style></head><body><div class="wrap" id="app"></div>
-<input type="file" id="logoFile" accept="image/*" hidden>
-<script>window.onerror=function(m,s,l){document.body.innerHTML='<pre style="white-space:pre-wrap">'+m+' line '+l+'</pre>'};</script>
-  <script>
-let S={logo:'',session:'2026-27',sessions:['2025-26','2026-27','2027-28'],
-classes:[{id:'c1',name:'Nursery',fee:600},{id:'c2',name:'Class 1',fee:2000},{id:'c3',name:'Class 2',fee:2200},{id:'c4',name:'Class 3',fee:2500},{id:'c5',name:'Class 4',fee:2800},{id:'c6',name:'Class 5',fee:3000}],
-students:[],transactions:[],savedAt:''};
-try{let d=JSON.parse(localStorage.getItem('rps')||'null');if(d){let keep={classes:S.classes,sessions:S.sessions};
-S={...S,...d};
-if(!Array.isArray(S['classes'])||!S['classes'].length)S['classes']=keep.classes;
-if(!Array.isArray(S['sessions'])||!S['sessions'].length)S['sessions']=keep.sessions;
-S['transactions']=(d.transactions||d.txns||[]).map(t=>({id:t.id||'t'+Math.random(),type:(t.type==='out'||t.type==='Paid')?'Paid':'Received',title:t.title||'Fee Income',person:t.person||t.name||'',studentId:t.studentId||'',amount:Number(t.amount!=null?t.amount:(t.amt||0)),month:t.month||'',method:t.method||'Cash',session:t.session||S.session,voucher:t.voucher||'',date:t.date||''}));
-S['students']=(d.students||[]).map(st=>{let cn=st.className||st.cls||st.class||'';let c=S.classes.find(x=>x.id===st.classId||x.name===cn);if(!c&&cn){c={id:'c'+Date.now()+Math.random(),name:cn,fee:Number(st.fee||0)};S.classes.push(c)}
-return{id:st.id||'s'+Math.random(),name:st.name||'',father:st.father||'',mobile:st.mobile||'',roll:st.roll||'-',classId:c?c.id:S.classes[0].id,fee:Number(st.fee!=null?st.fee:(c?c.fee:0)),discount:Number(st.discount||0),session:st.session||S.session}});
-if(d.logo)S['logo']=d.logo;}}catch(e){}
-let scr='dashboard',hist=[],savedAt=S.savedAt||'';
-let F={name:'',father:'',mobile:'',roll:'',selClass:S.classes[0].id,editStudent:null,className:'',classFee:'',editClass:null,selStudent:'',amount:'',month:'April',method:'Cash',txType:'Received',txPerson:'',txTitle:'',txAmount:'',txFilter:'All',search:''};
-const el=id=>document.getElementById(id);
-const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'Rs. '+(Number(n)||0).toFixed(0);
-function save(){S['savedAt']=new Date().toISOString();try{localStorage.setItem('rps',JSON.stringify(S));savedAt=new Date().toLocaleTimeString()}catch(e){alert('Save Error: storage full. Export a backup.')}}
-function go(n){hist.push(scr);scr=n;render();scrollTo(0,0)}
-function goBack(){scr=hist.pop()||'dashboard';render()}
-function goHome(){hist=[];scr='dashboard';render()}
-const clsOf=s=>S.classes.find(c=>c.id===s.classId);
-const feeOf=s=>Number(s.fee!=null?s.fee:((clsOf(s)||{}).fee||0));
-const paidOf=s=>S.transactions.filter(t=>t.studentId===s.id&&t.type==='Received').reduce((a,t)=>a+Number(t.amount||0),0);
-const dueOf=s=>feeOf(s)-Number(s.discount||0)-paidOf(s);
-function totals(){let tf=S.students.reduce((a,s)=>a+feeOf(s)-Number(s.discount||0),0),col=S.students.reduce((a,s)=>a+paidOf(s),0);
-let inn=S.transactions.filter(t=>t.type==='Received').reduce((a,t)=>a+Number(t.amount||0),0),out=S.transactions.filter(t=>t.type==='Paid').reduce((a,t)=>a+Number(t.amount||0),0);
-return{tf:tf,col:col,out:Math.max(tf-col,0),pct:tf>0?Math.min(100,Math.round(col/tf*100)):0,inn:inn,moneyOut:out}}
-function header(){return '<div class="card header noprint"><div class="logo" onclick="el(\'logoFile\').click()">'+(S.logo?'<img src="'+S.logo+'">':'RPS')+'</div><h1>Rizwan Public School</h1><div class="sub">Fee Management System</div><div class="saved">Saved Offline'+(savedAt?' - '+esc(savedAt):'')+'</div></div>'}
-function bar(t){return '<div class="bar noprint"><span onclick="goBack()">Back</span><span>'+t+'</span><span onclick="goHome()">Home</span></div>'}
-function chips(items,val,key){return '<div class="chips">'+items.map(x=>'<button class="chip '+(val===x?'on':'')+'" onclick="setF(\''+key+'\',\''+esc(x)+'\')">'+esc(x)+'</button>').join('')+'</div>'}
-function sessionChips(){return '<div class="chips">'+S.sessions.map(x=>'<button class="chip '+(S.session===x?'on':'')+'" onclick="setSession(\''+esc(x)+'\')">'+esc(x)+'</button>').join('')+'</div>'}
-function setF(k,v){F[k]=v;render()}
-function render(){let T=totals(),b='';
-if(scr==='dashboard'){b='<div class="row noprint"><button class="btn" onclick="goHome()">Dashboard</button><button class="btn" onclick="go(\'students\')">Students</button><button class="btn" onclick="go(\'classes\')">Classes</button></div>'
-+'<div class="row noprint"><button class="btn" onclick="go(\'cards\')">Fee Cards</button><button class="btn purple" onclick="go(\'finance\')">Finance</button></div>'
-+'<div class="card"><div class="bar"><span>Finance</span><span>'+esc(S.session)+'</span></div>'+sessionChips()
-+'<div class="grid"><div class="kpi" style="background:#E7EFFA">Total Students<br><b>'+S.students.length+'</b></div>'
-+'<div class="kpi" style="background:#ECE6FA">Total Fee<br><b>'+money(T.tf)+'</b></div>'
-+'<div class="kpi" style="background:#E4F5E6">Total Collected<br><b>'+money(T.col)+' ('+T.pct+'%)</b></div>'
-+'<div class="kpi" style="background:#FCE8EC">Total Outstanding<br><b>'+money(T.out)+'</b></div></div>'
-+'<div style="display:flex;justify-content:space-between"><b>Fee Collection Progress</b><b>'+T.pct+'%</b></div>'
-+'<div class="track"><div class="fill" style="width:'+T.pct+'%"></div></div>'
-+'<div class="strip"><div>Money In<br>'+money(T.inn)+'</div><div>Money Out<br>'+money(T.moneyOut)+'</div><div>Net Cash<br>'+money(T.inn-T.moneyOut)+'</div></div>'
-+'<div class="row"><button class="btn" onclick="go(\'collect\')">Collect Fee</button><button class="btn" onclick="go(\'report\')">Fee Report</button></div>'
-+'<div class="row"><button class="btn" onclick="go(\'defaulters\')">Defaulters</button><button class="btn" onclick="go(\'transactions\')">Transactions</button></div>'
-+'<b>Recent Activity</b>'+(S.transactions.slice(0,5).map(t=>'<div class="list" onclick="go(\'transactions\')"><b>'+(t.type==='Received'?'↓ From: ':'↑ To: ')+esc(t.person)+'</b><br>'+esc(t.title)+' - '+money(t.amount)+' - '+esc(t.method)+'</div>').join('')||'<div class="empty">No recent activity</div>')+'</div>'}
-else if(scr==='finance'){let tiles=[['Finance Dashboard','Overview & Summary','dashboard','#E7EFFA','#1E4E8C'],['Collect Fee','Receive Student Fee','collect','#E4F5E6','#1B7A3E'],['Fee Cards','View / Print Fee Card','cards','#ECE6FA','#4C2A85'],['Fee Report','Collection & Dues Reports','report','#FDF1E2','#8A4B08'],['Defaulters','Students with Due Fee','defaulters','#FCE8EC','#9E1B32'],['Transactions','All Fee Transactions','transactions','#E8F1FC','#0D5C9E'],['Fee Structure','Define Classes & Fees','classes','#E3F4EE','#146C54'],['Finance Settings','Session, Backup & Options','settings','#EFE8FC','#5E2CA5']];
-b='<div class="card">'+bar('Finance')+'<div class="grid">'+tiles.map(t=>'<button class="tile" style="background:'+t[3]+'" onclick="go(\''+t[2]+'\')"><b style="color:'+t[4]+'">'+t[0]+'</b><div>'+t[1]+'</div></button>').join('')+'</div></div>'}
-else if(scr==='students'){b='<div class="card">'+bar('Students')
-+'<input id="stName" placeholder="Student Name" value="'+esc(F.name)+'"><input id="stFather" placeholder="Father Name" value="'+esc(F.father)+'">'
-+'<input id="stMobile" placeholder="Mobile / WhatsApp" value="'+esc(F.mobile)+'"><input id="stRoll" placeholder="Roll Number" value="'+esc(F.roll)+'">'
-+'<select id="selClass">'+S.classes.map(c=>'<option value="'+c.id+'" '+(F.selClass===c.id?'selected':'')+'>'+esc(c.name)+' - '+money(c.fee)+'</option>').join('')+'</select>'
-+'<button class="btn" style="width:100%" onclick="saveStudent()">'+(F.editStudent?'Update Student':'Add Student')+'</button><div style="height:10px"></div>'
-+(S.students.map(s=>'<div class="list"><b>'+esc(s.name)+'</b><br>'+esc((clsOf(s)||{}).name||'')+' - Roll '+esc(s.roll)+' - Fee '+money(feeOf(s))+' - Paid '+money(paidOf(s))+' - Due '+money(Math.max(dueOf(s),0))+'<br>'+esc(s.mobile)+'<div class="row"><button class="btn" onclick="editStudent(\''+s.id+'\')">Edit</button><button class="btn red" onclick="delStudent(\''+s.id+'\')">Delete</button></div></div>').join('')||'<div class="empty">No students yet</div>')+'</div>'}
-else if(scr==='classes'){b='<div class="card">'+bar('Classes & Fee Structure')
-+S.classes.map(c=>'<div class="list"><b>'+esc(c.name)+'</b><br>Monthly Fee: '+money(c.fee)+'<div class="row"><button class="btn" onclick="editClass(\''+c.id+'\')">Edit</button><button class="btn red" onclick="delClass(\''+c.id+'\')">Delete</button></div></div>').join('')
-+'<input id="className" placeholder="Class Name" value="'+esc(F.className)+'"><input id="classFee" type="number" placeholder="Monthly Fee" value="'+esc(F.classFee)+'">'
-+'<button class="btn" style="width:100%" onclick="saveClass()">'+(F.editClass?'Update Class':'Add Class')+'</button></div>'}
-else if(scr==='collect'){b='<div class="card">'+bar('Collect Fee')+'<b>Select Student</b>'
-+'<select id="selStudent"><option value="">Select Student</option>'+S.students.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' - '+esc((clsOf(s)||{}).name||'')+' - Due '+money(Math.max(dueOf(s),0))+'</option>').join('')+'</select>'
-+chips(['April','May','June','July','August','September','October','November','December','January','February','March'],F.month,'month')
-+chips(['Cash','Bank Transfer','EasyPaisa','JazzCash'],F.method,'method')
-+'<input id="amount" type="number" placeholder="Amount Rs.">'
-+'<button class="btn green" style="width:100%" onclick="collectFee()">Receive Fee</button></div>'}
-else if(scr==='transactions'){let list=S.transactions.filter(t=>(F.txFilter==='All'||t.type===F.txFilter)&&(t.person+t.title+t.voucher).toLowerCase().includes(F.search.toLowerCase()));
-b='<div class="card">'+bar('Transactions')+chips(['Received','Paid'],F.txType,'txType')
-+'<input id="txPerson" placeholder="'+(F.txType==='Received'?'Received From':'Paid To')+'" value="'+esc(F.txPerson)+'">'
-+'<input id="txTitle" placeholder="Title / Purpose" value="'+esc(F.txTitle)+'">'
-+chips(['Cash','Bank Transfer','EasyPaisa','JazzCash'],F.method,'method')
-+'<input id="txAmount" type="number" placeholder="Amount Rs." value="'+esc(F.txAmount)+'">'
-+'<button class="btn" style="width:100%" onclick="addTx()">Add Transaction</button>'
-+chips(['All','Received','Paid'],F.txFilter,'txFilter')
-+'<input id="searchBox" placeholder="Search transactions" value="'+esc(F.search)+'">'
-+(list.map(t=>'<div class="list"><b>'+(t.type==='Received'?'↓ From: ':'↑ To: ')+esc(t.person)+'</b><br>'+esc(t.title)+' - '+money(t.amount)+' - '+esc(t.method)+'<br>'+esc(t.voucher)+' - '+esc(t.date)+' - '+esc(t.session)+'<div class="row"><button class="btn red" onclick="delTx(\''+t.id+'\')">Delete</button></div></div>').join('')||'<div class="empty">No transactions found</div>')+'</div>'}
-else if(scr==='cards'){b=bar('Fee Cards')+(S.students.map(s=>{let due=dueOf(s),st=due<=0?'PAID':(paidOf(s)>0?'PARTIAL':'DUE');
-let rows=S.transactions.filter(t=>t.studentId===s.id).map(t=>'<div class="list">'+esc(t.date)+' - '+esc(t.month)+' - '+esc(t.voucher)+' - '+money(t.amount)+'</div>').join('');
-return '<div class="card feecard"><div style="text-align:center">'+(S.logo?'<img src="'+S.logo+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover">':'')+'<h1>Rizwan Public School</h1><div class="sub">Fee Card - Session '+esc(S.session)+'</div></div><hr>'
-+'<p><b>Student:</b> '+esc(s.name)+'<br><b>Father Name:</b> '+esc(s.father||'-')+'<br><b>Class:</b> '+esc((clsOf(s)||{}).name||'-')+' <b>Roll:</b> '+esc(s.roll)+'</p>'
-+'<div class="list">Monthly Fee: '+money(feeOf(s))+'<br>Paid: '+money(paidOf(s))+'<br>Due: '+money(Math.max(due,0))+'<br><b>Status: '+st+'</b></div>'
-+'<b>Payment History</b>'+(rows||'<div class="empty">No payments</div>')
-+'<p>Parent Signature: __________ &nbsp; School Stamp: __________</p>'
-+'<button class="btn noprint" style="width:100%" onclick="window.print()">Print / Share Fee Card</button></div>'}).join('')||'<div class="card empty">No students yet</div>')}
-else if(scr==='defaulters'){let list=S.students.filter(s=>dueOf(s)>0);
-b='<div class="card">'+bar('Defaulters')+(list.map(s=>'<div class="list"><b>'+esc(s.name)+'</b><br>'+esc((clsOf(s)||{}).name||'')+' - Due: '+money(dueOf(s))+'</div>').join('')||'<div class="empty">No defaulters</div>')+'</div>'}
-else if(scr==='report'){let rows=[['Total Students',S.students.length],['Total Fee',money(T.tf)],['Collected',money(T.col)+' ('+T.pct+'%)'],['Outstanding',money(T.out)],['Money In',money(T.inn)],['Money Out',money(T.moneyOut)],['Net Cash in Hand',money(T.inn-T.moneyOut)]];
-b='<div class="card">'+bar('Fee Report')+rows.map(x=>'<div class="list">'+x[0]+': <b>'+x[1]+'</b></div>').join('')
-+S.classes.map(c=>{let cs=S.students.filter(s=>s.classId===c.id);return '<div class="list"><b>'+esc(c.name)+'</b><br>'+cs.length+' students - '+money(cs.reduce((a,s)=>a+feeOf(s),0))+'</div>'}).join('')+'</div>'}
-else if(scr==='settings'){b='<div class="card">'+bar('Finance Settings')+'<b>Current Session</b>'+sessionChips()
-+'<input id="newSession" placeholder="New Session, e.g. 2028-29">'
-+'<button class="btn" style="width:100%" onclick="addSession()">Add Session</button><div class="empty">Saved Offline'+(savedAt?' - '+esc(savedAt):'')+'</div>'
-+'<button class="btn" style="width:100%" onclick="exportBackup()">Export JSON Backup</button><div style="height:8px"></div>'
-+'<textarea id="importText" rows="6" placeholder="Paste backup JSON here"></textarea>'
-+'<button class="btn purple" style="width:100%" onclick="importBackup()">Import JSON Restore</button>'
-+'<div class="empty">Fee Heads: Tuition Fee, Admission Fee, Exam Fee</div></div>'}
-el('app').innerHTML=header()+b;
-let sb=el('searchBox');if(sb)sb.oninput=function(){F.search=this.value;render();let n=el('searchBox');n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
-function setSession(v){S['session']=v;save();render()}
-function voucher(){return 'RPS-2026-'+String(S.transactions.length+1).padStart(4,'0')}
-function saveStudent(){let nm=el('stName').value.trim();if(!nm)return alert('Please enter student name.');
-let c=S.classes.find(x=>x.id===el('selClass').value);
-let data={name:nm,father:el('stFather').value,mobile:el('stMobile').value,roll:el('stRoll').value||'-',classId:c.id,fee:c.fee,session:S.session};
-if(F.editStudent)S['students']=S.students.map(s=>s.id===F.editStudent?{...s,...data}:s);else http://S.students.push({id:'s'+Date.now(),discount:0,...data});F.name='';F.father='';F.mobile='';F.roll='';F.editStudent=null;save();render()}
-function editStudent(id){let s=S.students.find(x=>x.id===id);F.editStudent=id;F.name=s.name;F.father=s.father;F.mobile=s.mobile;F.roll=s.roll;F.selClass=s.classId;render();scrollTo(0,0)}
-function delStudent(id){if(confirm('Delete this student?')){S['students']=S.students.filter(s=>s.id!==id);save();render()}}
-function saveClass(){let n=el('className').value.trim(),f=Number(el('classFee').value);if(!n||!f)return alert('Please enter class name and fee.');
-if(F.editClass)S['classes']=S.classes.map(c=>c.id===F.editClass?{...c,name:n,fee:f}:c);else http://S.classes.push({id:'c'+Date.now(),name:n,fee:f});F.className='';F.classFee='';F.editClass=null;save();render()}
-function editClass(id){let c=S.classes.find(x=>x.id===id);F.editClass=id;F.className=c.name;F.classFee=c.fee;render();scrollTo(0,0)}
-function delClass(id){if(confirm('Delete this class?')){S['classes']=S.classes.filter(c=>c.id!==id);save();render()}}
-function collectFee(){let s=S.students.find(x=>x.id===el('selStudent').value),amt=Number(el('amount').value);
-if(!s||!amt)return alert('Please select a student and enter amount.');let v=voucher();S.transactions.unshift({id:'t'+Date.now(),type:'Received',title:'Fee Income',person:s.name+' - '+((clsOf(s)||{}).name||'')+' / Roll '+s.roll,studentId:s.id,amount:amt,month:F.month,method:F.method,session:S.session,voucher:v,date:new Date().toLocaleDateString('en-GB')});
-save();alert('Fee Received\nVoucher: '+v);render()}
-function addTx(){let p=el('txPerson').value.trim(),title=el('txTitle').value.trim(),amt=Number(el('txAmount').value);
-if(!p||!amt)return alert('Please enter name and amount.');
-if(F.txType==='Received'&&title.toLowerCase()==='fee income')return alert('Please record student fee from Collect Fee.');S.transactions.unshift({id:'t'+Date.now(),type:F.txType,title:title||(F.txType==='Received'?'Other Income':'Expense'),person:p,amount:amt,method:F.method,session:S.session,voucher:voucher(),date:new Date().toLocaleDateString('en-GB')});F.txPerson='';F.txTitle='';F.txAmount='';save();render()}
-function delTx(id){if(confirm('Delete this transaction?')){S['transactions']=S.transactions.filter(t=>t.id!==id);save();render()}}
-function addSession(){let v=el('newSession').value.trim();if(v){S.sessions.push(v);S['session']=v;save();render()}}
-function exportBackup(){let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RPS-Backup.json';a.click()}
-function importBackup(){try{let d=JSON.parse(el('importText').value);S={...S,...d};save();alert('Backup restored successfully.');render()}catch(e){alert('Invalid Backup')}}
-el('logoFile').onchange=function(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){S['logo']=r.result;save();render()};r.readAsDataURL(f)};
-save();render();
-</script></body></html>
+body{font-family:Arial,sans-serif;margin:0;background:#f2f5f9;color:#222}
+header{background:#0b6e4f;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:22px}
+nav{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:0}
+nav button{flex:1;padding:10px 2px;border:0;border-radius:8px;background:#e3ece8;font-weight:bold}
+nav button.on{background:#0b6e4f;color:#fff}
+main{padding:12px;max-width:700px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #ccc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:26px;font-weight:bold;color:#0b6e4f}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font-size:16px}
+.btn{width:100%;padding:12px;border:0;border-radius:8px;background:#0b6e4f;color:#fff;font-size:16px;font-weight:bold}
+.small{padding:7px 10px;border:0;border-radius:7px;background:#e3ece8;margin-right:5px}
+.red{background:#fde3e3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:#666;font-size:14px}
+label{font-weight:bold;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Rizwan Public School</h1><div>School Management App</div></header>
+<nav>
+<button id="b-home" onclick="go('home')">Home</button>
+<button id="b-students" onclick="go('students')">Students</button>
+<button id="b-add" onclick="go('add')">Add</button>
+<button id="b-fees" onclick="go('fees')">Fees</button>
+<button id="b-more" onclick="go('more')">More</button>
+</nav>
+<main id="app"></main>
+<script>
+var S={students:[],classes:["Play Group","Nursery","Prep","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8"],fees:[]};
+try{
+var saved=localStorage.getItem("rpsData");
+if(saved){S=JSON.parse(saved);}
+}catch(e){}
+var scr="home";
+var editId=0;
+var searchText="";
+function save(){localStorage.setItem("rpsData",JSON.stringify(S));}
+function el(id){return document.getElementById(id);}
+function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function money(n){return "Rs "+Number(n||0).toLocaleString();}
+function go(x){scr=x;render();}
+function totalFees(){var t=0;for(var i=0;i<S.fees.length;i++){t+=Number(S.fees[i].amount||0);}return t;}
+function classOptions(sel){
+var h="";
+for(var i=0;i<S.classes.length;i++){
+var c=S.classes[i];
+h+="<option value=\""+esc(c)+"\""+(c===sel?" selected":"")+">"+esc(c)+"</option>";
+}
+return h;
+}
+function studentById(id){
+for(var i=0;i<S.students.length;i++){if(S.students[i].id===id){return S.students[i];}}
+return null;
+}
+function render(){
+var names=["home","students","add","fees","more"];
+for(var i=0;i<names.length;i++){el("b-"+names[i]).className=(scr===names[i]?"on":"");}
+if(scr==="home"){viewHome();}
+else if(scr==="students"){viewStudents();}
+else if(scr==="add"){viewAdd();}
+else if(scr==="fees"){viewFees();}
+else{viewMore();}
+}
+function viewHome(){
+var due=0;
+for(var i=0;i<S.students.length;i++){due+=Number(S.students[i].fee||0);}
+el("app").innerHTML=
+"<div class=\"grid\">"+
+"<div class=\"card\"><div class=\"muted\">Total Students</div><div class=\"big\">"+S.students.length+"</div></div>"+
+"<div class=\"card\"><div class=\"muted\">Total Classes</div><div class=\"big\">"+S.classes.length+"</div></div>"+
+"<div class=\"card\"><div class=\"muted\">Monthly Fee Total</div><div class=\"big\">"+money(due)+"</div></div>"+
+"<div class=\"card\"><div class=\"muted\">Fees Collected</div><div class=\"big\">"+money(totalFees())+"</div></div>"+
+"</div>"+
+"<div class=\"card\"><b>Quick Start</b><p class=\"muted\">Add a student, then collect fee from the Fees page.</p>"+
+"<button class=\"btn\" onclick=\"go('add')\">Add Student</button></div>";
+}
+function viewStudents(){
+var h="<div class=\"card\"><label>Search Student</label>"+
+"<input value=\""+esc(searchText)+"\" oninput=\"searchText=this.value;viewStudentsKeep()\" placeholder=\"Type name\">"+
+"<div class=\"muted\">Total: "+S.students.length+"</div></div><div id=\"list\"></div>";
+el("app").innerHTML=h;
+viewStudentsKeep();
+}
+function viewStudentsKeep(){
+var h="";
+var q=searchText.toLowerCase();
+for(var i=0;i<S.students.length;i++){
+var s=S.students[i];
+if(q && s.name.toLowerCase().indexOf(q)<0){continue;}
+h+="<div class=\"card\"><div class=\"row\"><div><b>"+esc(s.name)+"</b>"+
+"<div class=\"muted\">"+esc(s.cls)+" | Father: "+esc(s.father)+"</div>"+
+"<div class=\"muted\">Phone: "+esc(s.phone)+" | Fee: "+money(s.fee)+"</div></div></div>"+
+"<p><button class=\"small\" onclick=\"editStudent("+s.id+")\">Edit</button>"+
+"<button class=\"small red\" onclick=\"deleteStudent("+s.id+")\">Delete</button></p></div>";
+}
+if(!h){h="<div class=\"card\">No student found.</div>";}
+el("list").innerHTML=h;
+}
+function viewAdd(){
+var s=editId?studentById(editId):null;
+if(!s){s={name:"",father:"",cls:S.classes[0],phone:"",fee:""};}
+el("app").innerHTML="<div class=\"card\"><h3>"+(editId?"Edit Student":"Add Student")+"</h3>"+
+"<label>Student Name</label><input id=\"f-name\" value=\""+esc(s.name)+"\">"+
+"<label>Father Name</label><input id=\"f-father\" value=\""+esc(s.father)+"\">"+
+"<label>Class</label><select id=\"f-cls\">"+classOptions(s.cls)+"</select>"+
+"<label>Phone</label><input id=\"f-phone\" value=\""+esc(s.phone)+"\">"+
+"<label>Monthly Fee</label><input id=\"f-fee\" type=\"number\" value=\""+esc(s.fee)+"\">"+
+"<button class=\"btn\" onclick=\"saveStudent()\">Save Student</button></div>";
+}
+function saveStudent(){
+var name=el("f-name").value.trim();
+if(!name){alert("Student name likhen");return;}
+var data={name:name,father:el("f-father").value.trim(),cls:el("f-cls").value,phone:el("f-phone").value.trim(),fee:Number(el("f-fee").value||0)};
+if(editId){
+var s=studentById(editId);
+s.name=data.name;s.father=data.father;s.cls=data.cls;s.phone=data.phone;s.fee=data.fee;
+editId=0;
+}else{
+data.id=Date.now();
+S.students.push(data);
+}
+save();
+alert("Save ho gaya");
+go("students");
+}
+function editStudent(id){editId=id;go("add");}
+function deleteStudent(id){
+if(!confirm("Student delete karen?")){return;}
+var out=[];
+for(var i=0;i<S.students.length;i++){if(S.students[i].id!==id){out.push(S.students[i]);}}
+S.students=out;
+save();
+render();
+}
+function viewFees(){
+var opts="";
+for(var i=0;i<S.students.length;i++){
+var s=S.students[i];
+opts+="<option value=\""+s.id+"\">"+esc(s.name)+" ("+esc(s.cls)+")</option>";
+}
+var h="<div class=\"card\"><h3>Collect Fee</h3>";
+if(S.students.length===0){
+h+="<p class=\"muted\">Pehle student add karen.</p>";
+}else{
+h+="<label>Student</label><select id=\"fee-student\">"+opts+"</select>"+
+"<label>Month</label><input id=\"fee-month\" placeholder=\"January 2027\">"+
+"<label>Amount</label><input id=\"fee-amount\" type=\"number\">"+
+"<button class=\"btn\" onclick=\"saveFee()\">Save Fee</button>";
+}
+h+="</div><div class=\"card\"><b>Collected: "+money(totalFees())+"</b></div>";
+for(var j=S.fees.length-1;j>=0;j--){
+var f=S.fees[j];
+h+="<div class=\"card\"><div class=\"row\"><div><b>"+esc(f.name)+"</b>"+
+"<div class=\"muted\">"+esc(f.month)+" | "+esc(f.date)+"</div></div>"+
+"<b>"+money(f.amount)+"</b></div>"+
+"<p><button class=\"small red\" onclick=\"deleteFee("+f.id+")\">Delete</button></p></div>";
+}
+el("app").innerHTML=h;
+}
+function saveFee(){
+var s=studentById(Number(el("fee-student").value));
+var amount=Number(el("fee-amount").value||0);
+if(!s || amount<=0){alert("Amount likhen");return;}
+S.fees.push({id:Date.now(),studentId:s.id,name:s.name,month:el("fee-month").value.trim(),amount:amount,date:new Date().toLocaleDateString()});
+save();
+alert("Fee save ho gayi");
+render();
+}
+function deleteFee(id){
+if(!confirm("Fee record delete karen?")){return;}
+var out=[];
+for(var i=0;i<S.fees.length;i++){if(S.fees[i].id!==id){out.push(S.fees[i]);}}
+S.fees=out;
+save();
+render();
+}
+function viewMore(){
+var h="<div class=\"card\"><h3>Classes</h3>";
+for(var i=0;i<S.classes.length;i++){
+h+="<div class=\"row\"><span>"+esc(S.classes[i])+"</span>"+
+"<button class=\"small red\" onclick=\"deleteClass("+i+")\">Delete</button></div><hr>";
+}
+h+="<label>New Class</label><input id=\"new-class\" placeholder=\"Class 9\">"+
+"<button class=\"btn\" onclick=\"addClass()\">Add Class</button></div>"+
+"<div class=\"card\"><h3>Backup</h3>"+
+"<p class=\"muted\">Backup copy kar ke safe jagah rakhen. Wapas lane ke liye yahin paste kar ke Import dabayen.</p>"+
+"<textarea id=\"backup\" rows=\"6\">"+esc(JSON.stringify(S))+"</textarea>"+
+"<button class=\"btn\" onclick=\"importData()\">Import Backup</button></div>";
+el("app").innerHTML=h;
+}
+function addClass(){
+var name=el("new-class").value.trim();
+if(!name){return;}
+S.classes.push(name);
+save();
+render();
+}
+function deleteClass(i){
+if(!confirm("Class delete karen?")){return;}
+S.classes.splice(i,1);
+save();
+render();
+}
+function importData(){
+try{
+var d=JSON.parse(el("backup").value);
+if(!d.students || !d.classes || !d.fees){alert("Backup ghalat hai");return;}
+S=d;
+save();
+alert("Import ho gaya");
+go("home");
+}catch(e){alert("Backup ghalat hai");}
+}
+render();
+</script>
+</body>
+</html>
