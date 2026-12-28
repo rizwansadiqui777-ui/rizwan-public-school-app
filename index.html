@@ -367,3 +367,259 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         const el
+function viewStudents(){
+var h=head("Students");
+h+="<div class=\"card\"><input placeholder=\"Search student\" value=\""+esc(studentSearch)+"\" oninput=\"studentSearch=this.value;studentList()\">"+
+"<select onchange=\"classFilter=this.value;studentList()\"><option>All</option>"+classOptions(classFilter)+"</select>"+
+"<button class=\"btn\" onclick=\"newStudent()\">Add Student</button></div><div id=\"list\"></div>";
+el("app").innerHTML=h;studentList();
+}
+function studentList(){
+var h="";var q=studentSearch.toLowerCase();
+for(var i=0;i<D.students.length;i++){
+var s=D.students[i];
+if(classFilter!=="All" && s.cls!==classFilter){continue;}
+if(q && s.name.toLowerCase().indexOf(q)<0){continue;}
+h+="<div class=\"card\"><b>"+esc(s.name)+"</b><div class=\"muted\">"+esc(s.cls)+" | Roll: "+esc(s.roll||"-")+" | Father: "+esc(s.father)+"</div>"+
+"<div class=\"muted\">Phone: "+esc(s.phone)+" | Fee: "+money(s.fee)+" | Paid: "+money(paidByStudent(s.id))+"</div>"+
+"<p><button class=\"small\" onclick=\"editStudent("+s.id+")\">Edit</button>"+
+"<button class=\"small\" onclick=\"openCard("+s.id+")\">Fee Card</button>"+
+"<button class=\"small red\" onclick=\"deleteStudent("+s.id+")\">Delete</button></p></div>";
+}
+el("list").innerHTML=h||"<div class=\"card\">No student found.</div>";
+}
+function newStudent(){editStudentId=0;go("addStudent");}
+function editStudent(id){editStudentId=id;go("addStudent");}
+function viewStudentForm(){
+var s=editStudentId?studentById(editStudentId):null;
+if(!s){s={name:"",father:"",cls:D.classes[0],roll:"",phone:"",fee:""};}
+el("app").innerHTML=head(editStudentId?"Edit Student":"Add Student")+
+"<div class=\"card\"><label>Student Name</label><input id=\"s-name\" value=\""+esc(s.name)+"\">"+
+"<label>Father Name</label><input id=\"s-father\" value=\""+esc(s.father)+"\">"+
+"<label>Class</label><select id=\"s-cls\">"+classOptions(s.cls)+"</select>"+
+"<label>Roll Number</label><input id=\"s-roll\" value=\""+esc(s.roll||"")+"\">"+
+"<label>Phone</label><input id=\"s-phone\" value=\""+esc(s.phone)+"\">"+
+"<label>Monthly Fee</label><input id=\"s-fee\" type=\"number\" value=\""+esc(s.fee)+"\">"+
+"<button class=\"btn\" onclick=\"saveStudent()\">Save Student</button></div>";
+}
+function saveStudent(){
+var name=el("s-name").value.trim();
+if(!name){alert("Please enter student name");return;}
+var data={name:name,father:el("s-father").value.trim(),cls:el("s-cls").value,roll:el("s-roll").value.trim(),phone:el("s-phone").value.trim(),fee:Number(el("s-fee").value||0)};
+if(editStudentId){var s=studentById(editStudentId);s.name=data.name;s.father=data.father;s.cls=data.cls;s.roll=data.roll;s.phone=data.phone;s.fee=data.fee;editStudentId=0;}
+else{data.id=Date.now();D.students.push(data);}
+save();alert("Student saved");go("students");
+}
+function deleteStudent(id){
+if(!confirm("Delete this student?")){return;}
+var out=[];for(var i=0;i<D.students.length;i++){if(D.students[i].id!==id){out.push(D.students[i]);}}
+D.students=out;save();render();
+}
+function viewClasses(){
+var h=head("Classes")+"<div class=\"card\">";
+for(var i=0;i<D.classes.length;i++){
+var count=0;for(var j=0;j<D.students.length;j++){if(D.students[j].cls===D.classes[i]){count++;}}
+h+="<div class=\"row\"><span><b>"+esc(D.classes[i])+"</b> <span class=\"muted\">("+count+" students)</span></span>"+
+"<span><button class=\"small\" onclick=\"renameClass("+i+")\">Edit</button>"+
+"<button class=\"small red\" onclick=\"deleteClass("+i+")\">Delete</button></span></div><hr>";
+}
+h+="<label>New Class</label><input id=\"new-class\" placeholder=\"Class 9\">"+
+"<button class=\"btn\" onclick=\"addClass()\">Add Class</button></div>";
+el("app").innerHTML=h;
+}
+function addClass(){var n=el("new-class").value.trim();if(!n){return;}D.classes.push(n);save();render();}
+function renameClass(i){var n=prompt("Class name",D.classes[i]);if(n){D.classes[i]=n.trim();save();render();}}
+function deleteClass(i){if(!confirm("Delete this class?")){return;}D.classes.splice(i,1);save();render();}
+function studentOptions(sel){var h="";for(var i=0;i<D.students.length;i++){var s=D.students[i];h+="<option value=\""+s.id+"\""+(s.id===sel?" selected":"")+">"+esc(s.name)+" ("+esc(s.cls)+")</option>";}return h;}
+function viewCollect(){
+var h=head("Collect Fee")+"<div class=\"card\">";
+if(D.students.length===0){h+="<p>No student available. Add a student first.</p>";}
+else{
+h+="<label>Student</label><select id=\"p-student\">"+studentOptions(0)+"</select>"+
+"<label>Month</label><input id=\"p-month\" placeholder=\"January 2027\">"+
+"<label>Amount</label><input id=\"p-amount\" type=\"number\">"+
+"<label>Payment Method</label><select id=\"p-method\">"+methodOptions("Cash")+"</select>"+
+"<button class=\"btn\" onclick=\"savePayment()\">Save Payment</button>";
+}
+el("app").innerHTML=h+"</div>";
+}
+function savePayment(){
+var s=studentById(Number(el("p-student").value));
+var amount=Number(el("p-amount").value||0);
+if(!s||amount<=0){alert("Please enter a valid amount");return;}
+var voucher=makeVoucher();
+var p={id:Date.now(),studentId:s.id,name:s.name,cls:s.cls,roll:s.roll||"",month:el("p-month").value.trim(),amount:amount,method:el("p-method").value,date:new Date().toLocaleDateString(),voucher:voucher};
+D.payments.push(p);
+D.transactions.push({id:Date.now()+1,type:"Received",category:"Fee Income",person:s.name+" ("+s.cls+(s.roll?" / Roll "+s.roll:"")+")",amount:amount,method:p.method,date:p.date,voucher:voucher,paymentId:p.id,note:p.month});
+save();alert("Payment saved. Voucher: "+voucher);go("transactions");
+  }function viewFinance(){
+var h=head("Finance");
+h+="<div class=\"grid\">"+
+"<div class=\"tile\" style=\"background:#E4F5E6\"><div class=\"muted\">Money In</div><div class=\"big\">"+money(moneyIn())+"</div></div>"+
+"<div class=\"tile\" style=\"background:#FCE8EC\"><div class=\"muted\">Money Out</div><div class=\"big\">"+money(moneyOut())+"</div></div>"+
+"<div class=\"tile\" style=\"background:#E7EFFA\"><div class=\"muted\">Net Cash in Hand</div><div class=\"big\">"+money(moneyIn()-moneyOut())+"</div></div>"+
+"<div class=\"tile\" style=\"background:#FDF1E2\"><div class=\"muted\">Current Session</div><div class=\"big\">"+esc(D.session)+"</div></div></div>";
+h+="<button class=\"btn\" onclick=\"go('collect')\">Collect Fee</button>"+
+"<button class=\"btn btnPurple\" onclick=\"go('transactions')\">Transactions</button>"+
+"<button class=\"btn btnGold\" onclick=\"go('settings')\">Finance Settings</button>";
+h+="<div class=\"card\"><b>Fee Structure</b>";
+for(var i=0;i<D.feeHeads.length;i++){
+var f=D.feeHeads[i];
+h+="<div class=\"row\"><span>"+esc(f.name)+"</span><span><b>"+money(f.amount)+"</b> "+
+"<button class=\"small\" onclick=\"editHead("+f.id+")\">Edit</button>"+
+"<button class=\"small red\" onclick=\"deleteHead("+f.id+")\">Delete</button></span></div><hr>";
+}
+var headObj=null;
+for(var j=0;j<D.feeHeads.length;j++){if(D.feeHeads[j].id===editHeadId){headObj=D.feeHeads[j];}}
+h+="<label>Fee Head</label><input id=\"h-name\" value=\""+esc(headObj?headObj.name:"")+"\" placeholder=\"Monthly Tuition Fee\">"+
+"<label>Amount</label><input id=\"h-amount\" type=\"number\" value=\""+esc(headObj?headObj.amount:"")+"\">"+
+"<button class=\"btn\" onclick=\"saveHead()\">Save Fee Head</button></div>";
+el("app").innerHTML=h;
+}
+function editHead(id){editHeadId=id;render();}
+function saveHead(){
+var name=el("h-name").value.trim();if(!name){alert("Please enter fee head");return;}
+var amount=Number(el("h-amount").value||0);
+if(editHeadId){for(var i=0;i<D.feeHeads.length;i++){if(D.feeHeads[i].id===editHeadId){D.feeHeads[i].name=name;D.feeHeads[i].amount=amount;}}editHeadId=0;}
+else{D.feeHeads.push({id:Date.now(),name:name,amount:amount});}
+save();render();
+}
+function deleteHead(id){
+if(!confirm("Delete this fee head?")){return;}
+var out=[];for(var i=0;i<D.feeHeads.length;i++){if(D.feeHeads[i].id!==id){out.push(D.feeHeads[i]);}}
+D.feeHeads=out;save();render();
+}function viewTransactions(){
+var t=null;
+for(var i=0;i<D.transactions.length;i++){if(D.transactions[i].id===editTxId){t=D.transactions[i];}}
+var h=head("Transactions");
+h+="<div class=\"card\"><b>"+(t?"Edit Transaction":"Add Transaction")+"</b>"+
+"<label>Type</label><select id=\"t-type\"><option"+(t&&t.type==="Received"?" selected":"")+">Received</option><option"+(t&&t.type==="Paid"?" selected":"")+">Paid</option></select>"+
+"<label>Category</label><input id=\"t-category\" value=\""+esc(t?t.category:"")+"\" placeholder=\"Salary, Rent, Utility, Donation\">"+
+"<label>From / To</label><input id=\"t-person\" value=\""+esc(t?t.person:"")+"\" placeholder=\"Staff, Vendor or Payer name\">"+
+"<label>Amount</label><input id=\"t-amount\" type=\"number\" value=\""+esc(t?t.amount:"")+"\">"+
+"<label>Payment Method</label><select id=\"t-method\">"+methodOptions(t?t.method:"Cash")+"</select>"+
+"<label>Note</label><input id=\"t-note\" value=\""+esc(t?t.note:"")+"\">"+
+"<button class=\"btn\" onclick=\"saveTransaction()\">Save Transaction</button></div>";
+h+="<div class=\"card\"><input placeholder=\"Search transactions\" value=\""+esc(txSearch)+"\" oninput=\"txSearch=this.value;txList()\">"+
+"<button class=\"chip"+(txFilter==="All"?" on":"")+"\" onclick=\"setTxFilter('All')\">All</button>"+
+"<button class=\"chip"+(txFilter==="Received"?" on":"")+"\" onclick=\"setTxFilter('Received')\">Received</button>"+
+"<button class=\"chip"+(txFilter==="Paid"?" on":"")+"\" onclick=\"setTxFilter('Paid')\">Paid</button></div><div id=\"txlist\"></div>";
+el("app").innerHTML=h;txList();
+}
+function setTxFilter(x){txFilter=x;render();}
+function txList(){
+var h="";var q=txSearch.toLowerCase();
+for(var i=D.transactions.length-1;i>=0;i--){
+var t=D.transactions[i];
+if(txFilter!=="All"&&t.type!==txFilter){continue;}
+var text=(t.person+" "+t.category+" "+t.voucher).toLowerCase();
+if(q&&text.indexOf(q)<0){continue;}
+h+="<div class=\"card\"><div class=\"row\"><div><b>"+(t.type==="Received"?"↓ From: ":"↑ To: ")+esc(t.person)+"</b>"+
+"<div class=\"muted\">"+esc(t.category)+" | "+esc(t.method)+" | "+esc(t.date)+"</div>"+
+"<div class=\"muted\">"+esc(t.voucher||"")+" "+esc(t.note||"")+"</div></div><b>"+money(t.amount)+"</b></div>"+
+"<p><button class=\"small\" onclick=\"editTransaction("+t.id+")\">Edit</button>"+
+"<button class=\"small red\" onclick=\"deleteTransaction("+t.id+")\">Delete</button></p></div>";
+}
+el("txlist").innerHTML=h||"<div class=\"card\">No transaction found.</div>";
+}function saveTransaction(){
+var category=el("t-category").value.trim();
+var person=el("t-person").value.trim();
+var amount=Number(el("t-amount").value||0);
+if(!category||!person||amount<=0){alert("Please complete all fields");return;}
+if(!editTxId&&category.toLowerCase()==="fee income"){alert("Please use Collect Fee for fee income");return;}
+if(editTxId){
+for(var i=0;i<D.transactions.length;i++){
+if(D.transactions[i].id===editTxId){
+var t=D.transactions[i];
+t.type=el("t-type").value;t.category=category;t.person=person;t.amount=amount;t.method=el("t-method").value;t.note=el("t-note").value.trim();
+if(t.paymentId){for(var j=0;j<D.payments.length;j++){if(D.payments[j].id===t.paymentId){D.payments[j].amount=amount;D.payments[j].method=t.method;}}}
+}
+}
+editTxId=0;
+}else{
+D.transactions.push({id:Date.now(),type:el("t-type").value,category:category,person:person,amount:amount,method:el("t-method").value,date:new Date().toLocaleDateString(),voucher:makeVoucher(),paymentId:0,note:el("t-note").value.trim()});
+}
+save();alert("Transaction saved");render();
+}
+function editTransaction(id){editTxId=id;render();window.scrollTo(0,0);}
+function deleteTransaction(id){
+if(!confirm("Delete this transaction?")){return;}
+var paymentId=0;var out=[];
+for(var i=0;i<D.transactions.length;i
+    }
+D.transactions=out;if(paymentId){var pout=[];for(var j=0;j<D.payments.length;j++){if(D.payments[j].id!==paymentId){pout.push(D.payments[j]);}}D.payments=pout;}save();render();
+save();render();}
+function viewDefaulters(){
+var h=head("Defaulters");
+var found=false;
+for(var i=0;i<D.students.length;i++){
+var s=D.students[i];var due=Number(s.fee||0)-paidByStudent(s.id);
+if(due>0){found=true;h+="<div class=\"card\"><b>"+esc(s.name)+"</b><div class=\"muted\">"+esc(s.cls)+" | Phone: "+esc(s.phone)+"</div><div>Outstanding: <b>"+money(due)+"</b></div></div>";}
+}
+if(!found){h+="<div class=\"card\">No defaulters.</div>";}
+el("app").innerHTML=h;
+}
+function openCard(id){cardStudentId=id;go("cards");}
+function viewCards(){
+var h=head("Fee Cards");
+if(D.students.length===0){el("app").innerHTML=h+"<div class=\"card\">No student available.</div>";return;}
+if(!cardStudentId){cardStudentId=D.students[0].id;}
+h+="<div class=\"card\"><label>Select Student</label><select onchange=\"cardStudentId=Number(this.value);render()\">"+studentOptions(cardStudentId)+"</select></div>";
+h+=feeCardHtml(studentById(cardStudentId));
+h+="<button class=\"btn\" onclick=\"printCard()\">Print / Share Fee Card</button>";
+el("app").innerHTML=h;
+}
+     function feeCardHtml(s){
+if(!s){return "";}
+var paid=paidByStudent(s.id);var due=Number(s.fee||0)-paid;
+var h="<div class=\"card\"><h2 style=\"text-align:center\">"+esc(D.schoolName)+"</h2><h3 style=\"text-align:center\">Student Fee Card</h3>"+
+"<div class=\"row\"><span>Student</span><b>"+esc(s.name)+"</b></div><hr>"+
+"<div class=\"row\"><span>Class</span><b>"+esc(s.cls)+"</b></div><hr>"+
+"<div class=\"row\"><span>Session</span><b>"+esc(D.session)+"</b></div><hr>"+
+"<div class=\"row\"><span>Total Fee</span><b>"+money(s.fee)+"</b></div><hr>"+
+"<div class=\"row\"><span>Paid</span><b>"+money(paid)+"</b></div><hr>"+
+"<div class=\"row\"><span>Balance</span><b>"+money(due)+"</b></div></div>";
+return h;
+}
+function printCard(){
+var s=studentById(cardStudentId);if(!s){return;}
+var w=window.open("","_blank");
+w.document.write("<html><body style=\"font-family:Arial;padding:20px\">"+feeCardHtml(s)+"<script>window.print()<\/script></body></html>");
+w.document.close();
+} 
+function viewSettings(){
+var h=head("Settings");
+h+="<div class=\"card\"><label>School Name</label><input id=\"set-school\" value=\""+esc(D.schoolName)+"\">"+
+"<label>Session</label><input id=\"set-session\" value=\""+esc(D.session)+"\">"+
+"<label>Currency</label><input id=\"set-currency\" value=\""+esc(D.currency)+"\">"+
+"<button class=\"btn\" onclick=\"saveSettings()\">Save Settings</button></div>";
+h+="<div class=\"card\"><b>Backup</b><p class=\"muted\">Download your data file and keep it safe.</p>"+
+"<button class=\"btn btnPurple\" onclick=\"exportData()\">Download Backup</button>"+
+"<label>Restore Backup</label><input type=\"file\" accept=\".json\" onchange=\"importData(this)\">"+
+"<button class=\"btn red\" onclick=\"resetData()\">Reset All Data</button></div>";
+el("app").innerHTML=h;
+}
+function saveSettings(){
+D.schoolName=el("set-school").value.trim()||"My School";
+D.session=el("set-session").value.trim();
+D.currency=el("set-currency").value.trim()||"Rs";
+save();alert("Settings saved");render();
+}
+function exportData(){
+var blob=new Blob([JSON.stringify(D)],{type:"application/json"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="school-backup.json";a.click();
+}
+function importData(input){
+var file=input.files[0];if(!file){return;}
+var reader=new FileReader();
+reader.onload=function(){try{D=JSON.parse(reader.result);save();alert("Backup restored");go("home");}catch(e){alert("Invalid backup file");}};
+reader.readAsText(file);
+}
+function resetData(){
+if(!confirm("Delete all data?")){return;}
+localStorage.removeItem("schoolAppData");location.reload();
+}
+render();
+</script>
+</body>
+</html>
