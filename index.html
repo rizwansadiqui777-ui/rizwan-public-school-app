@@ -1,226 +1,369 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rizwan Public School</title>
-<style>
-body{font-family:Arial,sans-serif;margin:0;background:#f2f5f9;color:#222}
-header{background:#0b6e4f;color:#fff;padding:16px;text-align:center}
-header h1{margin:0;font-size:22px}
-nav{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:0}
-nav button{flex:1;padding:10px 2px;border:0;border-radius:8px;background:#e3ece8;font-weight:bold}
-nav button.on{background:#0b6e4f;color:#fff}
-main{padding:12px;max-width:700px;margin:auto}
-.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #ccc}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{font-size:26px;font-weight:bold;color:#0b6e4f}
-input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font-size:16px}
-.btn{width:100%;padding:12px;border:0;border-radius:8px;background:#0b6e4f;color:#fff;font-size:16px;font-weight:bold}
-.small{padding:7px 10px;border:0;border-radius:7px;background:#e3ece8;margin-right:5px}
-.red{background:#fde3e3}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.muted{color:#666;font-size:14px}
-label{font-weight:bold;font-size:14px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rizwan Public School - Fee Management System</title>
+  <style>
+    :root {
+      --bg-top: #DCEBFA;
+      --bg-bottom: #EAF3FC;
+      --card: #FFFFFF;
+      --navy: #1B365D;
+      --royal-1: #0A4DA2;
+      --royal-2: #1565C0;
+      --fin-1: #2B59C3;
+      --fin-2: #5B21B6;
+      --border: #DCE6F2;
+      --muted: #64748B;
+      --green-bg: #E4F5E6;
+      --green-fg: #1B7A3E;
+      --red-bg: #FCE8EC;
+      --red-fg: #9E1B32;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      color: var(--navy);
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(10, 77, 162, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* Header & 3D Title */
+    .header-card {
+      text-align: center;
+      position: relative;
+      padding: 16px 14px;
+    }
+    .logo-wrap {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      border: 3px solid #D4AF37;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--royal-1);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-top-left-radius: 8px;
+      font-weight: 700;
+    }
+    .title-3d {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      background: linear-gradient(180deg, #FF2A2A 0%, #C8102E 65%, #7F0016 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 0 #FFD700) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .save-status {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--green-fg);
+      font-weight: 600;
+    }
+
+    /* Buttons & Gradients */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .nav-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--royal-1), var(--royal-2));
+      box-shadow: 0 4px 10px rgba(10, 77, 162, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn.finance-btn {
+      background: linear-gradient(135deg, var(--fin-1), var(--fin-2));
+    }
+
+    .section-bar {
+      background: linear-gradient(135deg, var(--royal-1), var(--royal-2));
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .bar-left, .bar-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select.session-select {
+      border-radius: 10px;
+      border: 0;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #fff;
+    }
+
+    /* KPIs & Tiles */
+    .kpi {
+      border-radius: 14px;
+      padding: 11px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label { font-size: 11.5px; color: #475569; font-weight: 600; }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-blue { background: #E7EFFA; color: #1E4E8C; }
+    .kpi-lavender { background: #ECE6FA; color: #4C2A85; }
+    .kpi-green { background: #E4F5E6; color: #1B7A3E; }
+    .kpi-rose { background: #FCE8EC; color: #9E1B32; }
+
+    .progress-wrap { margin-top: 10px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .progress-track { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0A4DA2, #1B7A3E); width: 0%; transition: width 0.25s; }
+
+    .quick-tile {
+      border: 1px solid var(--border);
+      background: #F8FBFF;
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--navy);
+    }
+
+    .pastel-tile {
+      border-radius: 15px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: transform 0.12s;
+    }
+    .pastel-tile:active { transform: scale(0.98); }
+    .pastel-title { font-size: 13px; font-weight: 800; margin-top: 4px; }
+    .pastel-sub { font-size: 10.5px; color: #475569; margin-top: 2px; }
+
+    /* Forms & Lists */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-row.single { grid-template-columns: 1fr; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--royal-1); color: #fff; }
+    .btn-success { background: var(--green-fg); color: #fff; }
+    .btn-danger { background: var(--red-fg); color: #fff; }
+    .btn-soft { background: #E2E8F0; color: var(--navy); }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #FAFBFD;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .badge-in { background: var(--green-bg); color: var(--green-fg); }
+    .badge-out { background: var(--red-bg); color: var(--red-fg); }
+    .row-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .cash-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .cash-box { background: #F1F5F9; border-radius: 10px; padding: 7px; text-align: center; font-weight: 700; }
+
+    /* Fee Card Print */
+    .fee-card-preview {
+      border: 2px solid var(--royal-1);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      margin-top: 10px;
+    }
+    .fee-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    .fee-table th, .fee-table td { border: 1px solid #CBD5E1; padding: 6px; text-align: left; }
+    .fee-table th { background: #EFF6FF; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 390px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .app-shell { max-width: 100%; }
+      .card { box-shadow: none; border: 0; }
+    }
+  </style>
 </head>
 <body>
-<header><h1>Rizwan Public School</h1><div>School Management App</div></header>
-<nav>
-<button id="b-home" onclick="go('home')">Home</button>
-<button id="b-students" onclick="go('students')">Students</button>
-<button id="b-add" onclick="go('add')">Add</button>
-<button id="b-fees" onclick="go('fees')">Fees</button>
-<button id="b-more" onclick="go('more')">More</button>
-</nav>
-<main id="app"></main>
-<script>
-var S={students:[],classes:["Play Group","Nursery","Prep","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8"],fees:[]};
-try{
-var saved=localStorage.getItem("rpsData");
-if(saved){S=JSON.parse(saved);}
-}catch(e){}
-var scr="home";
-var editId=0;
-var searchText="";
-function save(){localStorage.setItem("rpsData",JSON.stringify(S));}
-function el(id){return document.getElementById(id);}
-function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function money(n){return "Rs "+Number(n||0).toLocaleString();}
-function go(x){scr=x;render();}
-function totalFees(){var t=0;for(var i=0;i<S.fees.length;i++){t+=Number(S.fees[i].amount||0);}return t;}
-function classOptions(sel){
-var h="";
-for(var i=0;i<S.classes.length;i++){
-var c=S.classes[i];
-h+="<option value=\""+esc(c)+"\""+(c===sel?" selected":"")+">"+esc(c)+"</option>";
-}
-return h;
-}
-function studentById(id){
-for(var i=0;i<S.students.length;i++){if(S.students[i].id===id){return S.students[i];}}
-return null;
-}
-function render(){
-var names=["home","students","add","fees","more"];
-for(var i=0;i<names.length;i++){el("b-"+names[i]).className=(scr===names[i]?"on":"");}
-if(scr==="home"){viewHome();}
-else if(scr==="students"){viewStudents();}
-else if(scr==="add"){viewAdd();}
-else if(scr==="fees"){viewFees();}
-else{viewMore();}
-}
-function viewHome(){
-var due=0;
-for(var i=0;i<S.students.length;i++){due+=Number(S.students[i].fee||0);}
-el("app").innerHTML=
-"<div class=\"grid\">"+
-"<div class=\"card\"><div class=\"muted\">Total Students</div><div class=\"big\">"+S.students.length+"</div></div>"+
-"<div class=\"card\"><div class=\"muted\">Total Classes</div><div class=\"big\">"+S.classes.length+"</div></div>"+
-"<div class=\"card\"><div class=\"muted\">Monthly Fee Total</div><div class=\"big\">"+money(due)+"</div></div>"+
-"<div class=\"card\"><div class=\"muted\">Fees Collected</div><div class=\"big\">"+money(totalFees())+"</div></div>"+
-"</div>"+
-"<div class=\"card\"><b>Quick Start</b><p class=\"muted\">Add a student, then collect fee from the Fees page.</p>"+
-"<button class=\"btn\" onclick=\"go('add')\">Add Student</button></div>";
-}
-function viewStudents(){
-var h="<div class=\"card\"><label>Search Student</label>"+
-"<input value=\""+esc(searchText)+"\" oninput=\"searchText=this.value;viewStudentsKeep()\" placeholder=\"Type name\">"+
-"<div class=\"muted\">Total: "+S.students.length+"</div></div><div id=\"list\"></div>";
-el("app").innerHTML=h;
-viewStudentsKeep();
-}
-function viewStudentsKeep(){
-var h="";
-var q=searchText.toLowerCase();
-for(var i=0;i<S.students.length;i++){
-var s=S.students[i];
-if(q && s.name.toLowerCase().indexOf(q)<0){continue;}
-h+="<div class=\"card\"><div class=\"row\"><div><b>"+esc(s.name)+"</b>"+
-"<div class=\"muted\">"+esc(s.cls)+" | Father: "+esc(s.father)+"</div>"+
-"<div class=\"muted\">Phone: "+esc(s.phone)+" | Fee: "+money(s.fee)+"</div></div></div>"+
-"<p><button class=\"small\" onclick=\"editStudent("+s.id+")\">Edit</button>"+
-"<button class=\"small red\" onclick=\"deleteStudent("+s.id+")\">Delete</button></p></div>";
-}
-if(!h){h="<div class=\"card\">No student found.</div>";}
-el("list").innerHTML=h;
-}
-function viewAdd(){
-var s=editId?studentById(editId):null;
-if(!s){s={name:"",father:"",cls:S.classes[0],phone:"",fee:""};}
-el("app").innerHTML="<div class=\"card\"><h3>"+(editId?"Edit Student":"Add Student")+"</h3>"+
-"<label>Student Name</label><input id=\"f-name\" value=\""+esc(s.name)+"\">"+
-"<label>Father Name</label><input id=\"f-father\" value=\""+esc(s.father)+"\">"+
-"<label>Class</label><select id=\"f-cls\">"+classOptions(s.cls)+"</select>"+
-"<label>Phone</label><input id=\"f-phone\" value=\""+esc(s.phone)+"\">"+
-"<label>Monthly Fee</label><input id=\"f-fee\" type=\"number\" value=\""+esc(s.fee)+"\">"+
-"<button class=\"btn\" onclick=\"saveStudent()\">Save Student</button></div>";
-}
-function saveStudent(){
-var name=el("f-name").value.trim();
-if(!name){alert("Student name likhen");return;}
-var data={name:name,father:el("f-father").value.trim(),cls:el("f-cls").value,phone:el("f-phone").value.trim(),fee:Number(el("f-fee").value||0)};
-if(editId){
-var s=studentById(editId);
-s.name=data.name;s.father=data.father;s.cls=data.cls;s.phone=data.phone;s.fee=data.fee;
-editId=0;
-}else{
-data.id=Date.now();
-S.students.push(data);
-}
-save();
-alert("Save ho gaya");
-go("students");
-}
-function editStudent(id){editId=id;go("add");}
-function deleteStudent(id){
-if(!confirm("Student delete karen?")){return;}
-var out=[];
-for(var i=0;i<S.students.length;i++){if(S.students[i].id!==id){out.push(S.students[i]);}}
-S.students=out;
-save();
-render();
-}
-function viewFees(){
-var opts="";
-for(var i=0;i<S.students.length;i++){
-var s=S.students[i];
-opts+="<option value=\""+s.id+"\">"+esc(s.name)+" ("+esc(s.cls)+")</option>";
-}
-var h="<div class=\"card\"><h3>Collect Fee</h3>";
-if(S.students.length===0){
-h+="<p class=\"muted\">Pehle student add karen.</p>";
-}else{
-h+="<label>Student</label><select id=\"fee-student\">"+opts+"</select>"+
-"<label>Month</label><input id=\"fee-month\" placeholder=\"January 2027\">"+
-"<label>Amount</label><input id=\"fee-amount\" type=\"number\">"+
-"<button class=\"btn\" onclick=\"saveFee()\">Save Fee</button>";
-}
-h+="</div><div class=\"card\"><b>Collected: "+money(totalFees())+"</b></div>";
-for(var j=S.fees.length-1;j>=0;j--){
-var f=S.fees[j];
-h+="<div class=\"card\"><div class=\"row\"><div><b>"+esc(f.name)+"</b>"+
-"<div class=\"muted\">"+esc(f.month)+" | "+esc(f.date)+"</div></div>"+
-"<b>"+money(f.amount)+"</b></div>"+
-"<p><button class=\"small red\" onclick=\"deleteFee("+f.id+")\">Delete</button></p></div>";
-}
-el("app").innerHTML=h;
-}
-function saveFee(){
-var s=studentById(Number(el("fee-student").value));
-var amount=Number(el("fee-amount").value||0);
-if(!s || amount<=0){alert("Amount likhen");return;}
-S.fees.push({id:Date.now(),studentId:s.id,name:s.name,month:el("fee-month").value.trim(),amount:amount,date:new Date().toLocaleDateString()});
-save();
-alert("Fee save ho gayi");
-render();
-}
-function deleteFee(id){
-if(!confirm("Fee record delete karen?")){return;}
-var out=[];
-for(var i=0;i<S.fees.length;i++){if(S.fees[i].id!==id){out.push(S.fees[i]);}}
-S.fees=out;
-save();
-render();
-}
-function viewMore(){
-var h="<div class=\"card\"><h3>Classes</h3>";
-for(var i=0;i<S.classes.length;i++){
-h+="<div class=\"row\"><span>"+esc(S.classes[i])+"</span>"+
-"<button class=\"small red\" onclick=\"deleteClass("+i+")\">Delete</button></div><hr>";
-}
-h+="<label>New Class</label><input id=\"new-class\" placeholder=\"Class 9\">"+
-"<button class=\"btn\" onclick=\"addClass()\">Add Class</button></div>"+
-"<div class=\"card\"><h3>Backup</h3>"+
-"<p class=\"muted\">Backup copy kar ke safe jagah rakhen. Wapas lane ke liye yahin paste kar ke Import dabayen.</p>"+
-"<textarea id=\"backup\" rows=\"6\">"+esc(JSON.stringify(S))+"</textarea>"+
-"<button class=\"btn\" onclick=\"importData()\">Import Backup</button></div>";
-el("app").innerHTML=h;
-}
-function addClass(){
-var name=el("new-class").value.trim();
-if(!name){return;}
-S.classes.push(name);
-save();
-render();
-}
-function deleteClass(i){
-if(!confirm("Class delete karen?")){return;}
-S.classes.splice(i,1);
-save();
-render();
-}
-function importData(){
-try{
-var d=JSON.parse(el("backup").value);
-if(!d.students || !d.classes || !d.fees){alert("Backup ghalat hai");return;}
-S=d;
-save();
-alert("Import ho gaya");
-go("home");
-}catch(e){alert("Backup ghalat hai");}
-}
-render();
-</script>
-</body>
-</html>
+  <div class="app-shell">
+    <!-- Header Card -->
+    <div class="card header-card no-print">
+      <div class="logo-wrap" onclick="document.getElementById('logoInput').click()" title="Click to upload logo">
+        <img id="logoImg" alt="School Logo" style="display:none;" />
+        <span id="logoPlaceholder" style="font-size:28px;">🏫</span>
+        <span class="logo-badge">LOGO</span>
+      </div>
+      <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
+      <h1 class="title-3d">Rizwan Public School</h1>
+      <div class="subtitle">Fee Management System</div>
+      <div id="saveStatus" class="save-status">Saved Offline</div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <div id="appView"></div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div style="font-weight:800;font-size:15px;margin-bottom:6px;">Confirm Action</div>
+      <div id="confirmText" style="font-size:13px;color:#475569;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-soft" onclick="closeConfirm()">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rps_fee_finance_db_v1';
+
+    const DEFAULT_DB = {
+      logoBase64: '',
+      activeSession: '2026-27',
+      sessions: ['2026-27', '2025-26'],
+      classes: [
+        { id: 'c1', name: 'Class 1', section: 'A', monthlyFee: 2500 },
+        { id: 'c2', name: 'Class 5', section: 'A', monthlyFee: 3500 }
+      ],
+      students: [],
+      payments: [],
+      transactions: [],
+      staff: ['Principal Office', 'Electricity Bill', 'Building Rent', 'Stationery Vendor'],
+      voucherSeq: 1,
+      txFilter: 'ALL',
+      txSearch: '',
+      selectedCardStudentId: ''
+    };
+
+    let db = loadDb();
+    let navStack = ['dashboard'];
+    let pendingConfirmCb = null;
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DB);
+        return { ...structuredClone(DEFAULT_DB), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DB);
+      }
+    }
+
+    function saveDb(label = 'Saved Offline') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        const el
