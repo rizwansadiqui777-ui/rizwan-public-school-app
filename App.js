@@ -1,375 +1,116 @@
-import React, {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, Image, BackHandler, Alert} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, Alert, BackHandler, AppState, Image, Share, Modal} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
-
+import * as FileSystem from 'expo-file-system';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+const KEY = '@rps_fee_db_v1';
+const money = n => 'Rs. ' + (Number(n) || 0).toFixed(0);
+const mx = (a,b) => a > b ? a : b;
+const mn = (a,b) => a < b ? a : b;
 export default function App() {
   const [screen, setScreen] = useState('dashboard');
   const [history, setHistory] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [logo, setLogo] = useState(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [savedAt, setSavedAt] = useState('');
+  const [logo, setLogo] = useState('');
   const [session, setSession] = useState('2026-27');
-  const [classes, setClasses] = useState([
-    {id: 1, name: 'Class 1', fee: 2000},
-    {id: 2, name: 'Class 2', fee: 2200},
-    {id: 3, name: 'Class 3', fee: 2500},
-    {id: 4, name: 'Class 4', fee: 2800},
-    {id: 5, name: 'Class 5', fee: 3000},
-  ]);
+  const [sessions, setSessions] = useState(['2025-26','2026-27','2027-28']);
+  const [classes, setClasses] = useState([{id:'c1',name:'Class 1',fee:2000},{id:'c2',name:'Class 2',fee:2200},{id:'c3',name:'Class 3',fee:2500},{id:'c4',name:'Class 4',fee:2800},{id:'c5',name:'Class 5',fee:3000}]);
   const [students, setStudents] = useState([]);
   const [transactions, setTransactions] = useState([]);
-  const [name, setName] = useState('');
-  const [roll, setRoll] = useState('');
-  const [selClass, setSelClass] = useState(1);
-  const [className, setClassName] = useState('');
-  const [classFee, setClassFee] = useState('');
-  const [selStudent, setSelStudent] = useState(null);
-  const [amount, setAmount] = useState('');
-  const [month, setMonth] = useState('April');
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const raw = await AsyncStorage.getItem('rps-data');
-        if (raw) {
-          const d = JSON.parse(raw);
-          if (d.classes) setClasses(d.classes);
-          if (d.students) setStudents(d.students);
-          if (d.transactions) setTransactions(d.transactions);
-          if (d.session) setSession(d.session);
-          if (d.logo) setLogo(d.logo);
-        }
-      } catch (e) {}
-      setLoaded(true);
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    AsyncStorage.setItem('rps-data', JSON.stringify({classes, students, transactions, session, logo})).catch(() => {});
-  }, [classes, students, transactions, session, logo, loaded]);
-
-  const go = next => {
-    if (next === screen) return;
-    setHistory([...history, screen]);
-    setScreen(next);
-  };
-  const goBack = () => {
-    if (history.length === 0) { setScreen('dashboard'); return; }
-    const h = [...history];
-    const prev = h.pop();
-    setHistory(h);
-    setScreen(prev);
-  };
-  const goHome = () => { setHistory([]); setScreen('dashboard'); };
-
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen !== 'dashboard') { goBack(); return true; }
-      Alert.alert('Exit App', 'Are you sure you want to exit?', [
-        {text: 'Cancel', style: 'cancel'},
-        {text: 'Exit', onPress: () => BackHandler.exitApp()},
-      ]);
-      return true;
-    });
-    return () => sub.remove();
-  }, [screen, history]);
-
-  const pickLogo = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { Alert.alert('Permission', 'Gallery ki permission chahiye'); return; }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7, base64: true,
-    });
-    if (!result.canceled && result.assets && result.assets[0]) {
-      const a = result.assets[0];
-      setLogo(a.base64 ? 'data:image/jpeg;base64,' + a.base64 : a.uri);
-    }
-  };
-
-  const feeOf = s => { const c = classes.find(x => x.id === s.classId); return c ? c.fee : 0; };
-  const paidOf = s => transactions.filter(t => t.studentId === s.id).reduce((a, t) => a + t.amount, 0);
-  const totalFee = students.reduce((a, s) => a + feeOf(s), 0);
-  const collected = transactions.reduce((a, t) => a + t.amount, 0);
-  const outstanding = totalFee - collected;
-  const percent = totalFee > 0 ? Math.round((collected / totalFee) * 100) : 0;
-
-  const addStudent = () => {
-    if (!name.trim()) return;
-    setStudents([...students, {id: Date.now(), name: name.trim(), roll: roll || '-', classId: selClass}]);
-    setName(''); setRoll('');
-  };
-  const addClass = () => {
-    if (!className.trim() || !classFee) return;
-    setClasses([...classes, {id: Date.now(), name: className.trim(), fee: Number(classFee) || 0}]);
-    setClassName(''); setClassFee('');
-  };
-  const collect = () => {
-    if (!selStudent || !amount) return;
-    const st = students.find(s => s.id === selStudent);
-    setTransactions([{id: Date.now(), studentId: selStudent, student: st.name, amount: Number(amount) || 0, month: month, session: session}, ...transactions]);
-    setAmount('');
-    Alert.alert('Done', 'Fee receive ho gayi');
-  };
-
-  const Header = () => (
-    <View style={s.header}>
-      <TouchableOpacity style={s.logoWrap} onPress={pickLogo}>
-        {logo ? <Image source={{uri: logo}} style={s.logoImg} /> : (
-          <View style={s.logo}><Text style={s.logoText}>RPS</Text></View>
-        )}
-        <View style={s.badge}><Text style={s.badgeText}>+</Text></View>
-      </TouchableOpacity>
-      <Text style={s.school}>Rizwan Public School</Text>
-      <Text style={s.sub}>Fee Management System</Text>
-      <Text style={s.hint}>Logo lagane ke liye gol dayre par dabayen</Text>
-    </View>
-  );
-  const Bar = ({title}) => (
-    <View style={s.bar}>
-      <TouchableOpacity onPress={goBack}><Text style={s.barText}>Back</Text></TouchableOpacity>
-      <Text style={s.barText}>{title}</Text>
-      <TouchableOpacity onPress={goHome}><Text style={s.barText}>Home</Text></TouchableOpacity>
-    </View>
-  );
-  const Tile = ({t, d, dest, bg, fg}) => (
-    <TouchableOpacity style={[s.tile, {backgroundColor: bg}]} onPress={() => go(dest)}>
-      <Text style={[s.tileTitle, {color: fg}]}>{t}</Text>
-      <Text style={s.tileSub}>{d}</Text>
-    </TouchableOpacity>
-  );
-  const NavBtn = ({t, dest, purple}) => (
-    <TouchableOpacity style={[s.nav, purple ? s.navPurple : null]} onPress={() => go(dest)}>
-      <Text style={s.navText}>{t}</Text>
-    </TouchableOpacity>
-  );
-
+  const [name, setName] = useState(''); const [father, setFather] = useState(''); const [roll, setRoll] = useState('');
+  const [selClass, setSelClass] = useState('c1'); const [editStudent, setEditStudent] = useState(null);
+  const [className, setClassName] = useState(''); const [classFee, setClassFee] = useState(''); const [editClass, setEditClass] = useState(null);
+  const [selStudent, setSelStudent] = useState(null); const [amount, setAmount] = useState('');
+  const [month, setMonth] = useState('April'); const [method, setMethod] = useState('Cash');
+  const [txType, setTxType] = useState('Received'); const [txPerson, setTxPerson] = useState('');
+  const [txTitle, setTxTitle] = useState(''); const [txAmount, setTxAmount] = useState('');
+  const [txFilter, setTxFilter] = useState('All'); const [search, setSearch] = useState('');
+  const [newSession, setNewSession] = useState(''); const [importText, setImportText] = useState(''); const [showImport, setShowImport] = useState(false);
+  const stateRef = useRef({}); http://stateRef.current = {logo, session, sessions, classes, students, transactions};
+  const queue = useRef(Promise.resolve());
+  const saveNow = () => { const data = http://JSON.stringify({...stateRef.current, savedAt: new Date().toISOString()}); http://queue.current = http://queue.current.then(async () => { try { await http://AsyncStorage.setItem(KEY, data); setSavedAt(new Date().toLocaleTimeString()); } catch(e) { http://Alert.alert('Save Error','Data could not be saved.'); } }); };
+  useEffect(() => { (async () => { try { const v = await http://AsyncStorage.getItem(KEY); if (v) { const d = http://JSON.parse(v); if(d.logo)setLogo(d.logo); if(d.session)setSession(d.session); if(d.sessions)setSessions(d.sessions); if(d.classes)setClasses(d.classes); if(d.students)setStudents(d.students); if(d.transactions)setTransactions(d.transactions); if(d.savedAt)setSavedAt(new Date(d.savedAt).toLocaleTimeString()); } } catch(e){} setHydrated(true); })(); }, []);
+  useEffect(() => { if (hydrated) saveNow(); }, [logo, session, sessions, classes, students, transactions, hydrated]);
+  useEffect(() => { const sub = http://AppState.addEventListener('change', st => { if (st==='background'||st==='inactive') saveNow(); }); return () => http://sub.remove(); }, []);
+  const go = n => { setHistory(h => [...h, screen]); setScreen(n); };
+  const back = () => { if (history.length) { setScreen(history[history.length-1]); setHistory(history.slice(0,-1)); } else if (screen!=='dashboard') setScreen('dashboard'); else http://Alert.alert('Exit App','Are you sure you want to exit?',[{text:'Cancel',style:'cancel'},{text:'Exit',onPress:()=>BackHandler.exitApp()}]); return true; };
+  useEffect(() => { const sub = http://BackHandler.addEventListener('hardwareBackPress', back); return () => http://sub.remove(); }, [screen, history]);
+  const classOf = s => http://classes.find(c => http://c.id===s.classId);
+  const feeOf = s => classOf(s)?.fee || 0;
+  const paidOf = s => http://transactions.filter(t => http://t.studentId===s.id && http://t.type==='Received').reduce((a,t)=>a+Number(t.amount||0),0);
+  const totalFee = http://students.reduce((a,s)=>a+feeOf(s),0);
+  const feeCollected = http://students.reduce((a,s)=>a+paidOf(s),0);
+  const outstanding = mx(totalFee-feeCollected,0);
+  const percent = totalFee>0 ? mn(100, (feeCollected/totalFee_100).toFixed(0)) : 0;
+  const moneyIn = http://transactions.filter(t=>t.type==='Received').reduce((a,t)=>a+Number(t.amount||0),0);
+  const moneyOut = http://transactions.filter(t=>t.type==='Paid').reduce((a,t)=>a+Number(t.amount||0),0);
+  const pickLogo = async () => { const p = await http://ImagePicker.requestMediaLibraryPermissionsAsync(); if(!p.granted) return http://Alert.alert('Permission Required','Please allow photo access.'); const r = await http://ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.8,allowsEditing:true,aspect:[1,1]}); if(r.canceled) return; const dest = http://FileSystem.documentDirectory+'school-logo.png'; await http://FileSystem.copyAsync({from:r.assets[0].uri,to:dest}); setLogo(dest+'?t='+Date.now()); };
+  const saveStudent = () => { if(!name.trim()) return http://Alert.alert('Required','Please enter student name.'); if(editStudent){ setStudents(students.map(s=>s.id===editStudent?{...s,name:name.trim(),father,roll,classId:selClass}:s)); setEditStudent(null);} else setStudents([...students,{id:'s'+Date.now(),name:name.trim(),father,roll:roll||'-',classId:selClass,session}]); setName('');setFather('');setRoll(''); };
+  const saveClass = () => { if(!className.trim()||!classFee) return http://Alert.alert('Required','Please enter class name and fee.'); if(editClass){ setClasses(classes.map(c=>c.id===editClass?{...c,name:className.trim(),fee:Number(classFee)||0}:c)); setEditClass(null);} else setClasses([...classes,{id:'c'+Date.now(),name:className.trim(),fee:Number(classFee)||0}]); setClassName('');setClassFee(''); };
+  const confirmDelete = (t,a) => http://Alert.alert(t,'Are you sure you want to delete this record?',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:a}]);
+  const voucherNo = () => 'RPS-2026-'+String(transactions.length+1).padStart(4,'0');
+  const collectFee = () => { const st=students.find(s=>s.id===selStudent); if(!st||!amount) return http://Alert.alert('Required','Please select a student and enter amount.'); const v=voucherNo(); setTransactions([{id:'t'+Date.now(),paymentId:'p'+Date.now(),type:'Received',title:'Fee Income',person:st.name+' - '+(classOf(st)?.name||'')+' / Roll '+st.roll,studentId:st.id,amount:Number(amount)||0,month,method,session,voucher:v,date:new Date().toLocaleDateString('en-GB')},...transactions]); setAmount(''); http://Alert.alert('Fee Received','Voucher: '+v); };
+  const addTx = () => { if(!txPerson.trim()||!txAmount) return http://Alert.alert('Required','Please enter name and amount.'); if(txType==='Received'&&txTitle.trim().toLowerCase()==='fee income') return http://Alert.alert('Not Allowed','Please record student fee from Collect Fee.'); setTransactions([{id:'t'+Date.now(),type:txType,title:txTitle||(txType==='Received'?'Other Income':'Expense'),person:txPerson.trim(),amount:Number(txAmount)||0,method,session,voucher:voucherNo(),date:new Date().toLocaleDateString('en-GB')},...transactions]); setTxPerson('');setTxTitle('');setTxAmount(''); };
+  const exportBackup = async () => { const json=JSON.stringify(stateRef.current,null,2); const uri=FileSystem.documentDirectory+'RPS-Backup.json'; await http://FileSystem.writeAsStringAsync(uri,json); if(await http://Sharing.isAvailableAsync()) await http://Sharing.shareAsync(uri,{mimeType:'application/json',dialogTitle:'Export RPS Backup'}); else await http://Share.share({message:json,title:'RPS Backup'}); };
+  const importBackup = () => { try{ const d=JSON.parse(importText); if(d.classes)setClasses(d.classes); if(d.students)setStudents(d.students); if(d.transactions)setTransactions(d.transactions); if(d.sessions)setSessions(d.sessions); if(d.session)setSession(d.session); if(d.logo)setLogo(d.logo); setShowImport(false);setImportText(''); http://Alert.alert('Success','Backup restored successfully.'); }catch(e){ http://Alert.alert('Invalid Backup','Please paste a valid RPS JSON backup.'); } };
+  const printCard = async st => { const due=feeOf(st)-paidOf(st); const status=due<=0?'PAID':paidOf(st)>0?'PARTIAL':'DUE'; const rows=transactions.filter(t=>t.studentId===st.id).map(t=>'<tr><td>'+(t.date||'')+'</td><td>'+(t.month||'')+'</td><td>'+(t.voucher||'')+'</td><td>'+money(t.amount)+'</td></tr>').join(''); const html='<html><body style="font-family:Arial;padding:30px"><div style="text-align:center">'+(logo?'<img src="'+logo+'" style="width:90px;height:90px;border-radius:45px"/>':'')+'<h1 style="color:#C8102E;margin:5px">Rizwan Public School</h1><h3 style="color:#1B365D;margin:0">Fee Card - Session '+session+'</h3></div><hr/><p><b>Student:</b> '+st.name+'</p><p><b>Father Name:</b> '+(st.father||'-')+'</p><p><b>Class:</b> '+(classOf(st)?.name||'-')+' <b>Roll:</b> '+st.roll+'</p><table border="1" cellspacing="0" cellpadding="8" width="100%"><tr><th>Monthly Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr><tr><td>'+money(feeOf(st))+'</td><td>'+money(paidOf(st))+'</td><td>'+money(mx(due,0))+'</td><td><b>'+status+'</b></td></tr></table><h3>Payment History</h3><table border="1" cellspacing="0" cellpadding="8" width="100%"><tr><th>Date</th><th>Month</th><th>Voucher</th><th>Amount</th></tr>'+rows+'</table><br/><br/><table width="100%"><tr><td>Parent Signature: __________</td><td>School Stamp: __________</td></tr></table></body></html>'; const f=await http://Print.printToFileAsync({html}); if(await http://Sharing.isAvailableAsync()) await http://Sharing.shareAsync(f.uri,{mimeType:'application/pdf',dialogTitle:'Fee Card'}); };
+  const Header = () => (<View style={s.header}><TouchableOpacity style={s.logo} onPress={pickLogo}>{logo?<Image source={{uri:logo}} style={s.logoImg}/>:<Text style={s.logoText}>RPS</Text>}</TouchableOpacity><Text style={s.school}>Rizwan Public School</Text><Text style={s.sub}>Fee Management System</Text><Text style={s.saved}>Saved Offline{savedAt?' - '+savedAt:''}</Text></View>);
+  const Bar = ({title}) => (<View style={s.bar}><TouchableOpacity onPress={back}><Text style={s.barText}>Back</Text></TouchableOpacity><Text style={s.barText}>{title}</Text><TouchableOpacity onPress={()=>{setHistory([]);setScreen('dashboard');}}><Text style={s.barText}>Home</Text></TouchableOpacity></View>);
+  const NavBtn = ({t,goTo,purple}) => (<TouchableOpacity style={[s.nav,purple?s.navPurple:null]} onPress={()=>go(goTo)}><Text style={s.navText}>{t}</Text></TouchableOpacity>);
+  const Tile = ({t,d,goTo,bg,fg}) => (<TouchableOpacity style={[s.tile,{backgroundColor:bg}]} onPress={()=>go(goTo)}><Text style={[s.tileTitle,{color:fg}]}>{t}</Text><Text style={s.tileSub}>{d}</Text></TouchableOpacity>);
+  const Chips = ({items,value,onChange}) => (<View style={s.chips}>{items.map(x=>(<TouchableOpacity key={x} style={[s.chip,value===x?s.chipOn:null]} onPress={()=>onChange(x)}><Text style={value===x?s.chipTextOn:s.chipText}>{x}</Text></TouchableOpacity>))}</View>);
+  if (!hydrated) return (<View style={s.loading}><Text style={s.bold}>Loading RPS...</Text></View>);
   let body = null;
-
-  if (screen === 'dashboard') {
-    body = (
-      <View>
-        <View style={s.row}>
-          <NavBtn t="Dashboard" dest="dashboard" />
-          <NavBtn t="Students" dest="students" />
-          <NavBtn t="Classes" dest="classes" />
-        </View>
-        <View style={s.row}>
-          <NavBtn t="Fee Cards" dest="cards" />
-          <NavBtn t="Finance" dest="finance" purple={true} />
-        </View>
-        <View style={s.card}>
-          <View style={s.bar}>
-            <Text style={s.barText}>Finance</Text>
-            <Text style={s.barText}>{session}</Text>
-          </View>
-          <View style={s.grid}>
-            <View style={[s.kpi, {backgroundColor: '#E7EFFA'}]}><Text style={s.kpiLabel}>Total Students</Text><Text style={s.kpiVal}>{students.length}</Text></View>
-            <View style={[s.kpi, {backgroundColor: '#ECE6FA'}]}><Text style={s.kpiLabel}>Total Fee</Text><Text style={s.kpiVal}>Rs. {totalFee}</Text></View>
-            <View style={[s.kpi, {backgroundColor: '#E4F5E6'}]}><Text style={s.kpiLabel}>Total Collected</Text><Text style={s.kpiVal}>Rs. {collected} ({percent}%)</Text></View>
-            <View style={[s.kpi, {backgroundColor: '#FCE8EC'}]}><Text style={s.kpiLabel}>Total Outstanding</Text><Text style={s.kpiVal}>Rs. {outstanding}</Text></View>
-          </View>
-          <View style={s.rowBetween}><Text style={s.bold}>Fee Collection Progress</Text><Text style={s.bold}>{percent}%</Text></View>
-          <View style={s.track}><View style={[s.fill, {width: percent + '%'}]} /></View>
-          <View style={s.row}>
-            <NavBtn t="Collect Fee" dest="collect" />
-            <NavBtn t="Fee Report" dest="report" />
-          </View>
-          <View style={s.row}>
-            <NavBtn t="Defaulters" dest="defaulters" />
-            <NavBtn t="Transactions" dest="transactions" />
-          </View>
-        </View>
-      </View>
-    );
-  } else if (screen === 'finance') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Finance" />
-        <View style={s.grid}>
-          <Tile t="Finance Dashboard" d="Overview and Summary" dest="dashboard" bg="#E7EFFA" fg="#1E4E8C" />
-          <Tile t="Collect Fee" d="Receive Student Fee" dest="collect" bg="#E4F5E6" fg="#1B7A3E" />
-          <Tile t="Fee Cards" d="View / Print Fee Card" dest="cards" bg="#ECE6FA" fg="#4C2A85" />
-          <Tile t="Fee Report" d="Collection and Dues Reports" dest="report" bg="#FDF1E2" fg="#8A4B08" />
-          <Tile t="Defaulters" d="Students with Due Fee" dest="defaulters" bg="#FCE8EC" fg="#9E1B32" />
-          <Tile t="Transactions" d="All Fee Transactions" dest="transactions" bg="#E8F1FC" fg="#0D5C9E" />
-          <Tile t="Fee Structure" d="Define Classes and Fees" dest="classes" bg="#E3F4EE" fg="#146C54" />
-          <Tile t="Finance Settings" d="Session, Fee Heads and Options" dest="settings" bg="#EFE8FC" fg="#5E2CA5" />
-        </View>
-      </View>
-    );
-  } else if (screen === 'students') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Students" />
-        <TextInput style={s.input} placeholder="Student name" value={name} onChangeText={setName} />
-        <TextInput style={s.input} placeholder="Roll number" value={roll} onChangeText={setRoll} keyboardType="numeric" />
-        <View style={s.chips}>
-          {classes.map(c => (
-            <TouchableOpacity key={c.id} style={[s.chip, selClass === c.id ? s.chipOn : null]} onPress={() => setSelClass(c.id)}>
-              <Text style={selClass === c.id ? s.chipTextOn : s.chipText}>{c.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <TouchableOpacity style={s.bigBtn} onPress={addStudent}><Text style={s.navText}>Add Student</Text></TouchableOpacity>
-        {students.map(st => (
-          <View key={st.id} style={s.listRow}>
-            <Text style={s.bold}>{st.name}</Text>
-            <Text>Roll {st.roll} - Fee Rs. {feeOf(st)} - Paid Rs. {paidOf(st)}</Text>
-          </View>
-        ))}
-        {students.length === 0 ? <Text style={s.empty}>No students yet</Text> : null}
-      </View>
-    );
-  } else if (screen === 'classes') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Fee Structure" />
-        {classes.map(c => (
-          <View key={c.id} style={s.listRow}><Text style={s.bold}>{c.name}</Text><Text>Monthly Fee: Rs. {c.fee}</Text></View>
-        ))}
-        <TextInput style={s.input} placeholder="New class name" value={className} onChangeText={setClassName} />
-        <TextInput style={s.input} placeholder="Monthly fee" value={classFee} onChangeText={setClassFee} keyboardType="numeric" />
-        <TouchableOpacity style={s.bigBtn} onPress={addClass}><Text style={s.navText}>Add Class</Text></TouchableOpacity>
-      </View>
-    );
-  } else if (screen === 'collect') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Collect Fee" />
-        <Text style={s.bold}>Select Student</Text>
-        <View style={s.chips}>
-          {students.map(st => (
-            <TouchableOpacity key={st.id} style={[s.chip, selStudent === st.id ? s.chipOn : null]} onPress={() => setSelStudent(st.id)}>
-              <Text style={selStudent === st.id ? s.chipTextOn : s.chipText}>{st.name}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {students.length === 0 ? <Text style={s.empty}>Pehle Students mein student add karen</Text> : null}
-        <TextInput style={s.input} placeholder="Month, e.g. April" value={month} onChangeText={setMonth} />
-        <TextInput style={s.input} placeholder="Amount Rs." value={amount} onChangeText={setAmount} keyboardType="numeric" />
-        <TouchableOpacity style={s.bigBtn} onPress={collect}><Text style={s.navText}>Receive Fee</Text></TouchableOpacity>
-      </View>
-    );
-  } else if (screen === 'cards') {
-    body = (
-      <View>
-        <Bar title="Fee Cards" />
-        {students.map(st => (
-          <View key={st.id} style={s.feeCard}>
-            {logo ? <Image source={{uri: logo}} style={s.cardLogo} /> : null}
-            <Text style={s.schoolSmall}>Rizwan Public School</Text>
-            <Text style={s.bold}>{st.name}</Text>
-            <Text>Roll: {st.roll}</Text>
-            <Text>Session: {session}</Text>
-            <Text>Monthly Fee: Rs. {feeOf(st)}</Text>
-            <Text>Paid: Rs. {paidOf(st)}   Due: Rs. {feeOf(st) - paidOf(st)}</Text>
-          </View>
-        ))}
-        {students.length === 0 ? <Text style={s.empty}>No students yet</Text> : null}
-      </View>
-    );
-  } else if (screen === 'defaulters') {
-    const list = students.filter(st => paidOf(st) < feeOf(st));
-    body = (
-      <View style={s.card}>
-        <Bar title="Defaulters" />
-        {list.map(st => (
-          <View key={st.id} style={s.listRow}><Text style={s.bold}>{st.name}</Text><Text>Due: Rs. {feeOf(st) - paidOf(st)}</Text></View>
-        ))}
-        {list.length === 0 ? <Text style={s.empty}>No defaulters</Text> : null}
-      </View>
-    );
-  } else if (screen === 'transactions') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Transactions" />
-        {transactions.map(t => (
-          <View key={t.id} style={s.listRow}><Text style={s.bold}>{t.student}</Text><Text>{t.month} - Rs. {t.amount} - {t.session}</Text></View>
-        ))}
-        {transactions.length === 0 ? <Text style={s.empty}>No transactions yet</Text> : null}
-      </View>
-    );
-  } else if (screen === 'report') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Fee Report" />
-        <View style={s.listRow}><Text>Total Students: {students.length}</Text></View>
-        <View style={s.listRow}><Text>Total Fee: Rs. {totalFee}</Text></View>
-        <View style={s.listRow}><Text>Collected: Rs. {collected} ({percent}%)</Text></View>
-        <View style={s.listRow}><Text>Outstanding: Rs. {outstanding}</Text></View>
-        {classes.map(c => {
-          const cs = students.filter(st => st.classId === c.id);
-          return <View key={c.id} style={s.listRow}><Text style={s.bold}>{c.name}</Text><Text>{cs.length} students - Rs. {cs.length * c.fee}</Text></View>;
-        })}
-      </View>
-    );
-  } else if (screen === 'settings') {
-    body = (
-      <View style={s.card}>
-        <Bar title="Settings" />
-        <Text style={s.bold}>Current Session</Text>
-        <View style={s.chips}>
-          {['2025-26', '2026-27', '2027-28'].map(x => (
-            <TouchableOpacity key={x} style={[s.chip, session === x ? s.chipOn : null]} onPress={() => setSession(x)}>
-              <Text style={session === x ? s.chipTextOn : s.chipText}>{x}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <Text style={s.empty}>Fee Heads: Tuition Fee, Admission Fee, Exam Fee</Text>
-      </View>
-    );
-  }
-
-  return (
-    <ScrollView style={s.page} contentContainerStyle={s.wrap}>
-      <Header />
-      {body}
-    </ScrollView>
-  );
+  if (screen==='dashboard') body = (<View><View style={s.row}><NavBtn t="Dashboard" goTo="dashboard"/><NavBtn t="Students" goTo="students"/><NavBtn t="Classes" goTo="classes"/></View><View style={s.row}><NavBtn t="Fee Cards" goTo="cards"/><NavBtn t="Finance" goTo="finance" purple/></View><View style={s.card}><View style={s.bar}><Text style={s.barText}>Finance</Text><Text style={s.barText}>{session}</Text></View><Chips items={sessions} value={session} onChange={setSession}/><View style={s.grid}><View style={[s.kpi,{backgroundColor:'#E7EFFA'}]}><Text style={s.kpiLabel}>Total Students</Text><Text style={s.kpiVal}>{students.length}</Text></View><View style={[s.kpi,{backgroundColor:'#ECE6FA'}]}><Text style={s.kpiLabel}>Total Fee</Text><Text style={s.kpiVal}>{money(totalFee)}</Text></View><View style={[s.kpi,{backgroundColor:'#E4F5E6'}]}><Text style={s.kpiLabel}>Total Collected</Text><Text style={s.kpiVal}>{money(feeCollected)} ({percent}%)</Text></View><View style={[s.kpi,{backgroundColor:'#FCE8EC'}]}><Text style={s.kpiLabel}>Total Outstanding</Text><Text style={s.kpiVal}>{money(outstanding)}</Text></View></View><View style={s.rowBetween}><Text style={s.bold}>Fee Collection Progress</Text><Text style={s.bold}>{percent}%</Text></View><View style={s.track}><View style={[s.fill,{width:percent+'%'}]}/></View><View style={s.cashStrip}><Text style={s.cashText}>Money In{'\n'}{money(moneyIn)}</Text><Text style={s.cashText}>Money Out{'\n'}{money(moneyOut)}</Text><Text style={s.cashText}>Net Cash{'\n'}{money(moneyIn-moneyOut)}</Text></View><View style={s.row}><NavBtn t="Collect Fee" goTo="collect"/><NavBtn t="Fee Report" goTo="report"/></View><View style={s.row}><NavBtn t="Defaulters" goTo="defaulters"/><NavBtn t="Transactions" goTo="transactions"/></View><Text style={[s.bold,{marginTop:10}]}>Recent Activity</Text>{transactions.slice(0,5).map(t=>(<TouchableOpacity key={t.id} style={s.listRow} onPress={()=>go('transactions')}><Text style={s.bold}>{t.type==='Received'?'↓ From: ':'↑ To: '}{t.person}</Text><Text>{t.title} - {money(t.amount)} - {t.method}</Text></TouchableOpacity>))}{transactions.length===0?<Text style={s.empty}>No recent activity</Text>:null}</View></View>);
+  else if (screen==='finance') body = (<View style={s.card}><Bar title="Finance"/><View style={s.grid}><Tile t="Finance Dashboard" d="Overview & Summary" goTo="dashboard" bg="#E7EFFA" fg="#1E4E8C"/><Tile t="Collect Fee" d="Receive Student Fee" goTo="collect" bg="#E4F5E6" fg="#1B7A3E"/><Tile t="Fee Cards" d="View / Print Fee Card" goTo="cards" bg="#ECE6FA" fg="#4C2A85"/><Tile t="Fee Report" d="Collection & Dues Reports" goTo="report" bg="#FDF1E2" fg="#8A4B08"/><Tile t="Defaulters" d="Students with Due Fee" goTo="defaulters" bg="#FCE8EC" fg="#9E1B32"/><Tile t="Transactions" d="All Fee Transactions" goTo="transactions" bg="#E8F1FC" fg="#0D5C9E"/><Tile t="Fee Structure" d="Define Classes & Fees" goTo="classes" bg="#E3F4EE" fg="#146C54"/><Tile t="Finance Settings" d="Session, Backup & Options" goTo="settings" bg="#EFE8FC" fg="#5E2CA5"/></View></View>);
+  else if (screen==='students') body = (<View style={s.card}><Bar title="Students"/><TextInput style={s.input} placeholder="Student Name" value={name} onChangeText={setName}/><TextInput style={s.input} placeholder="Father Name" value={father} onChangeText={setFather}/><TextInput style={s.input} placeholder="Roll Number" value={roll} onChangeText={setRoll} keyboardType="numeric"/><View style={s.chips}>{classes.map(c=>(<TouchableOpacity key={c.id} style={[s.chip,selClass===c.id?s.chipOn:null]} onPress={()=>setSelClass(c.id)}><Text style={selClass===c.id?s.chipTextOn:s.chipText}>{c.name}</Text></TouchableOpacity>))}</View><TouchableOpacity style={s.bigBtn} onPress={saveStudent}><Text style={s.navText}>{editStudent?'Update Student':'Add Student'}</Text></TouchableOpacity>{students.map(st=>(<View key={st.id} style={s.listRow}><Text style={s.bold}>{st.name}</Text><Text>{classOf(st)?.name} - Roll {st.roll} - Fee {money(feeOf(st))} - Paid {money(paidOf(st))}</Text><View style={s.row}><TouchableOpacity style={s.smallBtn} onPress={()=>{setEditStudent(st.id);setName(st.name);setFather(st.father||'');setRoll(st.roll);setSelClass(st.classId);}}><Text style={s.navText}>Edit</Text></TouchableOpacity><TouchableOpacity style={[s.smallBtn,s.deleteBtn]} onPress={()=>confirmDelete('Delete Student',()=>setStudents(students.filter(x=>x.id!==st.id)))}><Text style={s.navText}>Delete</Text></TouchableOpacity></View></View>))}{students.length===0?<Text style={s.empty}>No students yet</Text>:null}</View>);
+  else if (screen==='classes') body = (<View style={s.card}><Bar title="Classes & Fee Structure"/>{classes.map(c=>(<View key={c.id} style={s.listRow}><Text style={s.bold}>{c.name}</Text><Text>Monthly Fee: {money(c.fee)}</Text><View style={s.row}><TouchableOpacity style={s.smallBtn} onPress={()=>{setEditClass(c.id);setClassName(c.name);setClassFee(String(c.fee));}}><Text style={s.navText}>Edit</Text></TouchableOpacity><TouchableOpacity style={[s.smallBtn,s.deleteBtn]} onPress={()=>confirmDelete('Delete Class',()=>setClasses(classes.filter(x=>x.id!==c.id)))}><Text style={s.navText}>Delete</Text></TouchableOpacity></View></View>))}<TextInput style={s.input} placeholder="Class Name" value={className} onChangeText={setClassName}/><TextInput style={s.input} placeholder="Monthly Fee" value={classFee} onChangeText={setClassFee} keyboardType="numeric"/><TouchableOpacity style={s.bigBtn} onPress={saveClass}><Text style={s.navText}>{editClass?'Update Class':'Add Class'}</Text></TouchableOpacity></View>);
+  else if (screen==='collect') body = (<View style={s.card}><Bar title="Collect Fee"/><Text style={s.bold}>Select Student</Text><View style={s.chips}>{students.map(st=>(<TouchableOpacity key={st.id} style={[s.chip,selStudent===st.id?s.chipOn:null]} onPress={()=>setSelStudent(st.id)}><Text style={selStudent===st.id?s.chipTextOn:s.chipText}>{st.name}</Text></TouchableOpacity>))}</View>{students.length===0?<Text style={s.empty}>Please add a student first</Text>:null}<Chips items={['April','May','June','July','August','September','October','November','December','January','February','March']} value={month} onChange={setMonth}/><Chips items={['Cash','Bank Transfer','EasyPaisa','JazzCash']} value={method} onChange={setMethod}/><TextInput style={s.input} placeholder="Amount Rs." value={amount} onChangeText={setAmount} keyboardType="numeric"/><TouchableOpacity style={s.bigBtn} onPress={collectFee}><Text style={s.navText}>Receive Fee</Text></TouchableOpacity></View>);
+  else if (screen==='transactions') { const list=transactions.filter(t=>(txFilter==='All'||t.type===txFilter)&&(t.person+t.title+t.voucher).toLowerCase().includes(search.toLowerCase())); body=(<View style={s.card}><Bar title="Transactions"/><Chips items={['Received','Paid']} value={txType} onChange={setTxType}/><TextInput style={s.input} placeholder={txType==='Received'?'Received From':'Paid To'} value={txPerson} onChangeText={setTxPerson}/><TextInput style={s.input} placeholder="Title / Purpose" value={txTitle} onChangeText={setTxTitle}/><Chips items={['Cash','Bank Transfer','EasyPaisa','JazzCash']} value={method} onChange={setMethod}/><TextInput style={s.input} placeholder="Amount Rs." value={txAmount} onChangeText={setTxAmount} keyboardType="numeric"/><TouchableOpacity style={s.bigBtn} onPress={addTx}><Text style={s.navText}>Add Transaction</Text></TouchableOpacity><Chips items={['All','Received','Paid']} value={txFilter} onChange={setTxFilter}/><TextInput style={s.input} placeholder="Search transactions" value={search} onChangeText={setSearch}/>{list.map(t=>(<View key={t.id} style={s.listRow}><Text style={s.bold}>{t.type==='Received'?'↓ From: ':'↑ To: '}{t.person}</Text><Text>{t.title} - {money(t.amount)} - {t.method}</Text><Text>{t.voucher} - {t.date} - {t.session}</Text><TouchableOpacity style={[s.smallBtn,s.deleteBtn]} onPress={()=>confirmDelete('Delete Transaction',()=>setTransactions(transactions.filter(x=>x.id!==t.id)))}><Text style={s.navText}>Delete</Text></TouchableOpacity></View>))}{list.length===0?<Text style={s.empty}>No transactions found</Text>:null}</View>); }
+  else if (screen==='cards') body = (<View><Bar title="Fee Cards"/>{students.map(st=>{const due=feeOf(st)-paidOf(st);const status=due<=0?'PAID':paidOf(st)>0?'PARTIAL':'DUE';return(<View key={st.id} style={s.feeCard}><Text style={s.schoolSmall}>Rizwan Public School</Text><Text style={s.bold}>{st.name}</Text><Text>Father: {st.father||'-'}</Text><Text>Class: {classOf(st)?.name} - Roll: {st.roll} - Session: {session}</Text><Text>Monthly Fee: {money(feeOf(st))}</Text><Text>Paid: {money(paidOf(st))} Due: {money(mx(due,0))} Status: {status}</Text><TouchableOpacity style={s.bigBtn} onPress={()=>printCard(st)}><Text style={s.navText}>Print / Share Fee Card</Text></TouchableOpacity></View>);})}{students.length===0?<Text style={s.empty}>No students yet</Text>:null}</View>);
+  else if (screen==='defaulters') { const list=students.filter(st=>paidOf(st)<feeOf(st)); body=(<View style={s.card}><Bar title="Defaulters"/>{list.map(st=>(<View key={st.id} style={s.listRow}><Text style={s.bold}>{st.name}</Text><Text>{classOf(st)?.name} - Due: {money(feeOf(st)-paidOf(st))}</Text></View>))}{list.length===0?<Text style={s.empty}>No defaulters</Text>:null}</View>); }
+  else if (screen==='report') body = (<View style={s.card}><Bar title="Fee Report"/><View style={s.listRow}><Text>Total Students: {students.length}</Text></View><View style={s.listRow}><Text>Total Fee: {money(totalFee)}</Text></View><View style={s.listRow}><Text>Collected: {money(feeCollected)} ({percent}%)</Text></View><View style={s.listRow}><Text>Outstanding: {money(outstanding)}</Text></View><View style={s.listRow}><Text>Money In: {money(moneyIn)}</Text></View><View style={s.listRow}><Text>Money Out: {money(moneyOut)}</Text></View><View style={s.listRow}><Text>Net Cash in Hand: {money(moneyIn-moneyOut)}</Text></View>{classes.map(c=>{const cs=students.filter(st=>st.classId===c.id);return(<View key={c.id} style={s.listRow}><Text style={s.bold}>{c.name}</Text><Text>{cs.length} students - {money(cs.length_c.fee)}</Text></View>);})}</View>);
+  else if (screen==='settings') body = (<View style={s.card}><Bar title="Finance Settings"/><Text style={s.bold}>Current Session</Text><Chips items={sessions} value={session} onChange={setSession}/><TextInput style={s.input} placeholder="New Session, e.g. 2028-29" value={newSession} onChangeText={setNewSession}/><TouchableOpacity style={s.bigBtn} onPress={()=>{if(newSession.trim()){setSessions([...sessions,newSession.trim()]);setSession(newSession.trim());setNewSession('');}}}><Text style={s.navText}>Add Session</Text></TouchableOpacity><Text style={s.empty}>Saved Offline{savedAt?' - '+savedAt:''}</Text><TouchableOpacity style={s.bigBtn} onPress={exportBackup}><Text style={s.navText}>Export JSON Backup</Text></TouchableOpacity><TouchableOpacity style={[s.bigBtn,s.navPurple]} onPress={()=>setShowImport(true)}><Text style={s.navText}>Import JSON Restore</Text></TouchableOpacity><Text style={s.empty}>Fee Heads: Tuition Fee, Admission Fee, Exam Fee</Text></View>);
+  return (<ScrollView style={s.page} contentContainerStyle={s.wrap}><Header/>{body}<Modal visible={showImport} transparent animationType="slide"><View style={s.modalWrap}><View style={s.modalCard}><Text style={s.bold}>Import JSON Backup</Text><TextInput style={[s.input,{height:160,textAlignVertical:'top'}]} placeholder="Paste backup JSON here" value={importText} onChangeText={setImportText} multiline/><TouchableOpacity style={s.bigBtn} onPress={importBackup}><Text style={s.navText}>Restore Backup</Text></TouchableOpacity><TouchableOpacity style={[s.bigBtn,s.deleteBtn]} onPress={()=>setShowImport(false)}><Text style={s.navText}>Cancel</Text></TouchableOpacity></View></View></Modal></ScrollView>);
 }
-
-const s = StyleSheet.create({
-  page: {flex: 1, backgroundColor: '#DCEBFA'},
-  wrap: {padding: 14, paddingTop: 36, paddingBottom: 30},
-  header: {backgroundColor: '#ffffff', borderRadius: 20, padding: 18, alignItems: 'center', marginBottom: 14, elevation: 3},
-  logoWrap: {width: 86, height: 86, marginBottom: 8},
-  logo: {width: 86, height: 86, borderRadius: 43, backgroundColor: '#0A4DA2', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#D4AF37'},
-  logoImg: {width: 86, height: 86, borderRadius: 43, borderWidth: 3, borderColor: '#D4AF37'},
-  logoText: {color: '#FFD700', fontSize: 24, fontWeight: 'bold'},
-  badge: {position: 'absolute', right: 0, bottom: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: '#C8102E', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#ffffff'},
-  badgeText: {color: '#ffffff', fontWeight: 'bold', fontSize: 16},
-  school: {fontSize: 27, fontWeight: '900', color: '#D40000', textAlign: 'center', textShadowColor: '#D4AF37', textShadowOffset: {width: 2, height: 2}, textShadowRadius: 1},
-  schoolSmall: {fontSize: 18, fontWeight: '900', color: '#D40000', marginBottom: 6, textShadowColor: '#D4AF37', textShadowOffset: {width: 1, height: 1}, textShadowRadius: 1},
-  sub: {fontSize: 17, fontWeight: 'bold', color: '#1B365D'},
-  hint: {fontSize: 11, color: '#94A3B8', marginTop: 4},
-  row: {flexDirection: 'row', gap: 8, marginBottom: 8},
-  rowBetween: {flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, marginBottom: 6},
-  nav: {flex: 1, backgroundColor: '#0A4DA2', borderRadius: 14, paddingVertical: 15, paddingHorizontal: 6, alignItems: 'center'},
-  navPurple: {backgroundColor: '#5B21B6'},
-  navText: {color: '#ffffff', fontWeight: 'bold', fontSize: 15, textAlign: 'center'},
-  card: {backgroundColor: '#ffffff', borderRadius: 18, padding: 14, elevation: 3},
-  bar: {backgroundColor: '#0A4DA2', borderRadius: 12, padding: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12},
-  barText: {color: '#ffffff', fontWeight: 'bold', fontSize: 15},
-  grid: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between'},
-  kpi: {width: '48%', borderRadius: 14, padding: 14, marginBottom: 10},
-  kpiLabel: {fontSize: 13, color: '#334155'},
-  kpiVal: {fontSize: 19, fontWeight: 'bold', color: '#1B365D', marginTop: 4},
-  tile: {width: '48%', borderRadius: 16, padding: 18, marginBottom: 10, alignItems: 'center'},
-  tileTitle: {fontSize: 16, fontWeight: 'bold', textAlign: 'center'},
-  tileSub: {fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 5},
-  track: {height: 14, backgroundColor: '#E2E8F0', borderRadius: 8, overflow: 'hidden', marginBottom: 14},
-  fill: {height: 14, backgroundColor: '#1B7A3E', borderRadius: 8},
-  bold: {fontWeight: 'bold', color: '#1B365D', fontSize: 15},
-  input: {borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12, marginBottom: 10, backgroundColor: '#ffffff'},
-  chips: {flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 8},
-  chip: {borderWidth: 1, borderColor: '#0A4DA2', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 13},
-  chipOn: {backgroundColor: '#0A4DA2'},
-  chipText: {color: '#0A4DA2', fontWeight: 'bold'},
-  chipTextOn: {color: '#ffffff', fontWeight: 'bold'},
-  bigBtn: {backgroundColor: '#0A4DA2', borderRadius: 12, padding: 15, alignItems: 'center', marginVertical: 8},
-  listRow: {backgroundColor: '#F1F5F9', borderRadius: 10, padding: 12, marginBottom: 8},
-  feeCard: {backgroundColor: '#ffffff', borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 2, borderColor: '#0A4DA2', alignItems: 'center'},
-  cardLogo: {width: 60, height: 60, borderRadius: 30, marginBottom: 6},
-  empty: {textAlign: 'center', color: '#64748B', padding: 14},
+const s = http://StyleSheet.create({
+  page:{flex:1,backgroundColor:'#DCEBFA'}, wrap:{padding:14,paddingTop:36,paddingBottom:30},
+  loading:{flex:1,backgroundColor:'#DCEBFA',alignItems:'center',justifyContent:'center'},
+  header:{backgroundColor:'#ffffff',borderRadius:20,padding:18,alignItems:'center',marginBottom:14,elevation:4},
+  logo:{width:82,height:82,borderRadius:41,backgroundColor:'#0A4DA2',alignItems:'center',justifyContent:'center',marginBottom:8,overflow:'hidden',borderWidth:3,borderColor:'#D4AF37'},
+  logoImg:{width:82,height:82}, logoText:{color:'#ffffff',fontSize:22,fontWeight:'900'},
+  school:{fontSize:26,fontWeight:'900',color:'#C8102E',textAlign:'center',textShadowColor:'#FFD700',textShadowOffset:{width:1,height:2},textShadowRadius:2},
+  schoolSmall:{fontSize:18,fontWeight:'900',color:'#C8102E',marginBottom:6},
+  sub:{fontSize:17,fontWeight:'bold',color:'#1B365D'}, saved:{fontSize:12,color:'#1B7A3E',marginTop:5,fontWeight:'bold'},
+  row:{flexDirection:'row',gap:8,marginBottom:8}, rowBetween:{flexDirection:'row',justifyContent:'space-between',marginTop:12,marginBottom:6},
+  nav:{flex:1,backgroundColor:'#0A4DA2',borderRadius:14,paddingVertical:15,paddingHorizontal:6,alignItems:'center',elevation:3},
+  navPurple:{backgroundColor:'#5B21B6'}, navText:{color:'#ffffff',fontWeight:'bold',fontSize:15,textAlign:'center'},
+  card:{backgroundColor:'#ffffff',borderRadius:18,padding:14,elevation:3},
+  bar:{backgroundColor:'#0A4DA2',borderRadius:12,padding:13,flexDirection:'row',justifyContent:'space-between',marginBottom:12},
+  barText:{color:'#ffffff',fontWeight:'bold',fontSize:15},
+  grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},
+  kpi:{width:'48%',borderRadius:14,padding:14,marginBottom:10}, kpiLabel:{fontSize:13,color:'#334155'},
+  kpiVal:{fontSize:18,fontWeight:'900',color:'#1B365D',marginTop:4},
+  tile:{width:'48%',borderRadius:16,padding:18,marginBottom:10,alignItems:'center'},
+  tileTitle:{fontSize:16,fontWeight:'bold',textAlign:'center'}, tileSub:{fontSize:12,color:'#64748B',textAlign:'center',marginTop:5},
+  track:{height:14,backgroundColor:'#E2E8F0',borderRadius:8,overflow:'hidden',marginBottom:12},
+  fill:{height:14,backgroundColor:'#1B7A3E',borderRadius:8},
+  cashStrip:{flexDirection:'row',justifyContent:'space-between',backgroundColor:'#E8F1FC',borderRadius:12,padding:12,marginBottom:12},
+  cashText:{flex:1,textAlign:'center',fontWeight:'bold',color:'#1B365D',fontSize:13},
+  bold:{fontWeight:'bold',color:'#1B365D',fontSize:15},
+  input:{borderWidth:1,borderColor:'#CBD5E1',borderRadius:10,padding:12,marginBottom:10,backgroundColor:'#ffffff'},
+  chips:{flexDirection:'row',flexWrap:'wrap',gap:8,marginVertical:8},
+  chip:{borderWidth:1,borderColor:'#0A4DA2',borderRadius:20,paddingVertical:8,paddingHorizontal:13},
+  chipOn:{backgroundColor:'#0A4DA2'}, chipText:{color:'#0A4DA2',fontWeight:'bold'}, chipTextOn:{color:'#ffffff',fontWeight:'bold'},
+  bigBtn:{backgroundColor:'#0A4DA2',borderRadius:12,padding:15,alignItems:'center',marginVertical:8},
+  smallBtn:{flex:1,backgroundColor:'#0A4DA2',borderRadius:10,padding:10,alignItems:'center',marginTop:8},
+  deleteBtn:{backgroundColor:'#C8102E'},
+  listRow:{backgroundColor:'#F1F5F9',borderRadius:10,padding:12,marginBottom:8},
+  feeCard:{backgroundColor:'#ffffff',borderRadius:16,padding:16,marginBottom:12,borderWidth:2,borderColor:'#0A4DA2'},
+  empty:{textAlign:'center',color:'#64748B',padding:14},
+  modalWrap:{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'center',padding:18},
+  modalCard:{backgroundColor:'#ffffff',borderRadius:18,padding:18},
 });
