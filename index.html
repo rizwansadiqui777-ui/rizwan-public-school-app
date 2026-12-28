@@ -22,7 +22,7 @@ input,select,textarea{width:100%;border:1px solid #CBD5E1;border-radius:10px;pad
 @media print{body{background:#fff;padding:0}.noprint{display:none!important}.card{box-shadow:none}}
 </style></head><body><div class="wrap" id="app"></div>
 <input type="file" id="logoFile" accept="image/*" hidden>
-<script>window.onerror=function(m){document.body.innerHTML='<pre style="white-space:pre-wrap">'+m+'</pre>'};</script>
+<script>window.onerror=function(m,s,l){document.body.innerHTML='<pre style="white-space:pre-wrap">'+m+' line '+l+'</pre>'};</script>
   <script>
 let S={logo:'',session:'2026-27',sessions:['2025-26','2026-27','2027-28'],
 classes:[{id:'c1',name:'Nursery',fee:600},{id:'c2',name:'Class 1',fee:2000},{id:'c3',name:'Class 2',fee:2200},{id:'c4',name:'Class 3',fee:2500},{id:'c5',name:'Class 4',fee:2800},{id:'c6',name:'Class 5',fee:3000}],
