@@ -15,7 +15,6 @@
       --fin-1: #2B59C3;
       --fin-2: #5B21B6;
       --border: #DCE6F2;
-      --muted: #64748B;
       --green-bg: #E4F5E6;
       --green-fg: #1B7A3E;
       --red-bg: #FCE8EC;
@@ -50,15 +49,10 @@
       border: 1px solid rgba(255, 255, 255, 0.9);
     }
 
-    /* Header & 3D Title */
-    .header-card {
-      text-align: center;
-      position: relative;
-      padding: 16px 14px;
-    }
+    .header-card { text-align: center; padding: 16px 14px; }
     .logo-wrap {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       margin: 0 auto 8px;
       border-radius: 50%;
       border: 3px solid #D4AF37;
@@ -68,45 +62,24 @@
       justify-content: center;
       overflow: hidden;
       cursor: pointer;
-      position: relative;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .logo-badge {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      background: var(--royal-1);
-      color: #fff;
-      font-size: 10px;
-      padding: 2px 6px;
-      border-top-left-radius: 8px;
-      font-weight: 700;
-    }
+    .logo-hint { font-size: 10.5px; color: #64748B; font-weight: 700; margin-bottom: 4px; }
+
     .title-3d {
       margin: 0;
       font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.3px;
-      background: linear-gradient(180deg, #FF2A2A 0%, #C8102E 65%, #7F0016 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 1px 0 #FFD700) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+      color: #C8102E;
+      text-shadow:
+        0 1px 0 #FFD700,
+        0 2px 0 #D4AF37,
+        0 4px 8px rgba(0, 0, 0, 0.22);
     }
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-    .save-status {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--green-fg);
-      font-weight: 600;
-    }
+    .subtitle { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .save-status { margin-top: 6px; font-size: 11px; color: var(--green-fg); font-weight: 600; }
 
-    /* Buttons & Gradients */
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -126,9 +99,7 @@
       align-items: center;
       gap: 4px;
     }
-    .nav-btn.finance-btn {
-      background: linear-gradient(135deg, var(--fin-1), var(--fin-2));
-    }
+    .nav-btn.finance-btn { background: linear-gradient(135deg, var(--fin-1), var(--fin-2)); }
 
     .section-bar {
       background: linear-gradient(135deg, var(--royal-1), var(--royal-2));
@@ -163,14 +134,9 @@
       background: #fff;
     }
 
-    /* KPIs & Tiles */
-    .kpi {
-      border-radius: 14px;
-      padding: 11px;
-      border: 1px solid rgba(15, 23, 42, 0.05);
-    }
+    .kpi { border-radius: 14px; padding: 11px; border: 1px solid rgba(15, 23, 42, 0.05); }
     .kpi-label { font-size: 11.5px; color: #475569; font-weight: 600; }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
     .kpi-blue { background: #E7EFFA; color: #1E4E8C; }
     .kpi-lavender { background: #ECE6FA; color: #4C2A85; }
     .kpi-green { background: #E4F5E6; color: #1B7A3E; }
@@ -199,16 +165,13 @@
       text-align: center;
       cursor: pointer;
       border: 1px solid rgba(0, 0, 0, 0.05);
-      transition: transform 0.12s;
     }
-    .pastel-tile:active { transform: scale(0.98); }
     .pastel-title { font-size: 13px; font-weight: 800; margin-top: 4px; }
     .pastel-sub { font-size: 10.5px; color: #475569; margin-top: 2px; }
 
-    /* Forms & Lists */
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .form-row.single { grid-template-columns: 1fr; }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 9px 10px;
       border-radius: 10px;
@@ -217,59 +180,26 @@
       font-family: inherit;
       background: #fff;
     }
-    .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn { border: 0; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--royal-1); color: #fff; }
     .btn-success { background: var(--green-fg); color: #fff; }
     .btn-danger { background: var(--red-fg); color: #fff; }
     .btn-soft { background: #E2E8F0; color: var(--navy); }
 
-    .list-item {
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px;
-      margin-top: 8px;
-      background: #FAFBFD;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
+    .list-item { border: 1px solid var(--border); border-radius: 13px; padding: 10px; margin-top: 8px; background: #FAFBFD; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
     .badge-in { background: var(--green-bg); color: var(--green-fg); }
     .badge-out { background: var(--red-bg); color: var(--red-fg); }
     .row-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-    .cash-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 11px;
-    }
+    .cash-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 11px; }
     .cash-box { background: #F1F5F9; border-radius: 10px; padding: 7px; text-align: center; font-weight: 700; }
 
-    /* Fee Card Print */
-    .fee-card-preview {
-      border: 2px solid var(--royal-1);
-      border-radius: 14px;
-      padding: 12px;
-      background: #fff;
-      margin-top: 10px;
-    }
+    .fee-card-preview { border: 2px solid var(--royal-1); border-radius: 14px; padding: 12px; background: #fff; margin-top: 10px; }
     .fee-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
     .fee-table th, .fee-table td { border: 1px solid #CBD5E1; padding: 6px; text-align: left; }
     .fee-table th { background: #EFF6FF; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -281,13 +211,7 @@
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      width: 100%;
-      max-width: 390px;
-    }
+    .modal-box { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 390px; }
 
     @media print {
       body { background: #fff; padding: 0; }
@@ -299,24 +223,21 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header Card -->
     <div class="card header-card no-print">
-      <div class="logo-wrap" onclick="document.getElementById('logoInput').click()" title="Click to upload logo">
+      <div class="logo-wrap" onclick="document.getElementById('logoInput').click()" title="Tap to change logo">
         <img id="logoImg" alt="School Logo" style="display:none;" />
-        <span id="logoPlaceholder" style="font-size:28px;">🏫</span>
-        <span class="logo-badge">LOGO</span>
+        <span id="logoPlaceholder" style="font-size:30px;">🏫</span>
       </div>
+      <div class="logo-hint">Tap logo to upload</div>
       <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
       <h1 class="title-3d">Rizwan Public School</h1>
       <div class="subtitle">Fee Management System</div>
       <div id="saveStatus" class="save-status">Saved Offline</div>
     </div>
 
-    <!-- Dynamic View Container -->
     <div id="appView"></div>
   </div>
 
-  <!-- Confirmation Modal -->
   <div id="confirmModal" class="modal-backdrop no-print">
     <div class="modal-box">
       <div style="font-weight:800;font-size:15px;margin-bottom:6px;">Confirm Action</div>
@@ -329,7 +250,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'rps_fee_finance_db_v1';
+    const STORAGE_KEY = 'rps_fee_finance_db_v2';
 
     const DEFAULT_DB = {
       logoBase64: '',
@@ -349,277 +270,751 @@
       selectedCardStudentId: ''
     };
 
-    let db = loadDb();
-    let navStack = ['dashboard'];
-    let pendingConfirmCb = null;
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
 
     function loadDb() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_DB);
-        return { ...structuredClone(DEFAULT_DB), ...JSON.parse(raw) };
+        if (!raw) return clone(DEFAULT_DB);
+        const parsed = JSON.parse(raw);
+        return {
+          ...clone(DEFAULT_DB),
+          ...parsed,
+          sessions: Array.isArray(parsed.sessions) && parsed.sessions.length ? parsed.sessions : clone(DEFAULT_DB.sessions),
+          classes: Array.isArray(parsed.classes) ? parsed.classes : clone(DEFAULT_DB.classes),
+          students: Array.isArray(parsed.students) ? parsed.students : [],
+          payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          staff: Array.isArray(parsed.staff) ? parsed.staff : clone(DEFAULT_DB.staff)
+        };
       } catch {
-        return structuredClone(DEFAULT_DB);
+        return clone(DEFAULT_DB);
       }
     }
+
+    let db = loadDb();
+    let navStack = ['dashboard'];
+    let pendingConfirmCb = null;
 
     function saveDb(label = 'Saved Offline') {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        const el
-function viewStudents(){
-var h=head("Students");
-h+="<div class=\"card\"><input placeholder=\"Search student\" value=\""+esc(studentSearch)+"\" oninput=\"studentSearch=this.value;studentList()\">"+
-"<select onchange=\"classFilter=this.value;studentList()\"><option>All</option>"+classOptions(classFilter)+"</select>"+
-"<button class=\"btn\" onclick=\"newStudent()\">Add Student</button></div><div id=\"list\"></div>";
-el("app").innerHTML=h;studentList();
-}
-function studentList(){
-var h="";var q=studentSearch.toLowerCase();
-for(var i=0;i<D.students.length;i++){
-var s=D.students[i];
-if(classFilter!=="All" && s.cls!==classFilter){continue;}
-if(q && s.name.toLowerCase().indexOf(q)<0){continue;}
-h+="<div class=\"card\"><b>"+esc(s.name)+"</b><div class=\"muted\">"+esc(s.cls)+" | Roll: "+esc(s.roll||"-")+" | Father: "+esc(s.father)+"</div>"+
-"<div class=\"muted\">Phone: "+esc(s.phone)+" | Fee: "+money(s.fee)+" | Paid: "+money(paidByStudent(s.id))+"</div>"+
-"<p><button class=\"small\" onclick=\"editStudent("+s.id+")\">Edit</button>"+
-"<button class=\"small\" onclick=\"openCard("+s.id+")\">Fee Card</button>"+
-"<button class=\"small red\" onclick=\"deleteStudent("+s.id+")\">Delete</button></p></div>";
-}
-el("list").innerHTML=h||"<div class=\"card\">No student found.</div>";
-}
-function newStudent(){editStudentId=0;go("addStudent");}
-function editStudent(id){editStudentId=id;go("addStudent");}
-function viewStudentForm(){
-var s=editStudentId?studentById(editStudentId):null;
-if(!s){s={name:"",father:"",cls:D.classes[0],roll:"",phone:"",fee:""};}
-el("app").innerHTML=head(editStudentId?"Edit Student":"Add Student")+
-"<div class=\"card\"><label>Student Name</label><input id=\"s-name\" value=\""+esc(s.name)+"\">"+
-"<label>Father Name</label><input id=\"s-father\" value=\""+esc(s.father)+"\">"+
-"<label>Class</label><select id=\"s-cls\">"+classOptions(s.cls)+"</select>"+
-"<label>Roll Number</label><input id=\"s-roll\" value=\""+esc(s.roll||"")+"\">"+
-"<label>Phone</label><input id=\"s-phone\" value=\""+esc(s.phone)+"\">"+
-"<label>Monthly Fee</label><input id=\"s-fee\" type=\"number\" value=\""+esc(s.fee)+"\">"+
-"<button class=\"btn\" onclick=\"saveStudent()\">Save Student</button></div>";
-}
-function saveStudent(){
-var name=el("s-name").value.trim();
-if(!name){alert("Please enter student name");return;}
-var data={name:name,father:el("s-father").value.trim(),cls:el("s-cls").value,roll:el("s-roll").value.trim(),phone:el("s-phone").value.trim(),fee:Number(el("s-fee").value||0)};
-if(editStudentId){var s=studentById(editStudentId);s.name=data.name;s.father=data.father;s.cls=data.cls;s.roll=data.roll;s.phone=data.phone;s.fee=data.fee;editStudentId=0;}
-else{data.id=Date.now();D.students.push(data);}
-save();alert("Student saved");go("students");
-}
-function deleteStudent(id){
-if(!confirm("Delete this student?")){return;}
-var out=[];for(var i=0;i<D.students.length;i++){if(D.students[i].id!==id){out.push(D.students[i]);}}
-D.students=out;save();render();
-}
-function viewClasses(){
-var h=head("Classes")+"<div class=\"card\">";
-for(var i=0;i<D.classes.length;i++){
-var count=0;for(var j=0;j<D.students.length;j++){if(D.students[j].cls===D.classes[i]){count++;}}
-h+="<div class=\"row\"><span><b>"+esc(D.classes[i])+"</b> <span class=\"muted\">("+count+" students)</span></span>"+
-"<span><button class=\"small\" onclick=\"renameClass("+i+")\">Edit</button>"+
-"<button class=\"small red\" onclick=\"deleteClass("+i+")\">Delete</button></span></div><hr>";
-}
-h+="<label>New Class</label><input id=\"new-class\" placeholder=\"Class 9\">"+
-"<button class=\"btn\" onclick=\"addClass()\">Add Class</button></div>";
-el("app").innerHTML=h;
-}
-function addClass(){var n=el("new-class").value.trim();if(!n){return;}D.classes.push(n);save();render();}
-function renameClass(i){var n=prompt("Class name",D.classes[i]);if(n){D.classes[i]=n.trim();save();render();}}
-function deleteClass(i){if(!confirm("Delete this class?")){return;}D.classes.splice(i,1);save();render();}
-function studentOptions(sel){var h="";for(var i=0;i<D.students.length;i++){var s=D.students[i];h+="<option value=\""+s.id+"\""+(s.id===sel?" selected":"")+">"+esc(s.name)+" ("+esc(s.cls)+")</option>";}return h;}
-function viewCollect(){
-var h=head("Collect Fee")+"<div class=\"card\">";
-if(D.students.length===0){h+="<p>No student available. Add a student first.</p>";}
-else{
-h+="<label>Student</label><select id=\"p-student\">"+studentOptions(0)+"</select>"+
-"<label>Month</label><input id=\"p-month\" placeholder=\"January 2027\">"+
-"<label>Amount</label><input id=\"p-amount\" type=\"number\">"+
-"<label>Payment Method</label><select id=\"p-method\">"+methodOptions("Cash")+"</select>"+
-"<button class=\"btn\" onclick=\"savePayment()\">Save Payment</button>";
-}
-el("app").innerHTML=h+"</div>";
-}
-function savePayment(){
-var s=studentById(Number(el("p-student").value));
-var amount=Number(el("p-amount").value||0);
-if(!s||amount<=0){alert("Please enter a valid amount");return;}
-var voucher=makeVoucher();
-var p={id:Date.now(),studentId:s.id,name:s.name,cls:s.cls,roll:s.roll||"",month:el("p-month").value.trim(),amount:amount,method:el("p-method").value,date:new Date().toLocaleDateString(),voucher:voucher};
-D.payments.push(p);
-D.transactions.push({id:Date.now()+1,type:"Received",category:"Fee Income",person:s.name+" ("+s.cls+(s.roll?" / Roll "+s.roll:"")+")",amount:amount,method:p.method,date:p.date,voucher:voucher,paymentId:p.id,note:p.month});
-save();alert("Payment saved. Voucher: "+voucher);go("transactions");
-  }function viewFinance(){
-var h=head("Finance");
-h+="<div class=\"grid\">"+
-"<div class=\"tile\" style=\"background:#E4F5E6\"><div class=\"muted\">Money In</div><div class=\"big\">"+money(moneyIn())+"</div></div>"+
-"<div class=\"tile\" style=\"background:#FCE8EC\"><div class=\"muted\">Money Out</div><div class=\"big\">"+money(moneyOut())+"</div></div>"+
-"<div class=\"tile\" style=\"background:#E7EFFA\"><div class=\"muted\">Net Cash in Hand</div><div class=\"big\">"+money(moneyIn()-moneyOut())+"</div></div>"+
-"<div class=\"tile\" style=\"background:#FDF1E2\"><div class=\"muted\">Current Session</div><div class=\"big\">"+esc(D.session)+"</div></div></div>";
-h+="<button class=\"btn\" onclick=\"go('collect')\">Collect Fee</button>"+
-"<button class=\"btn btnPurple\" onclick=\"go('transactions')\">Transactions</button>"+
-"<button class=\"btn btnGold\" onclick=\"go('settings')\">Finance Settings</button>";
-h+="<div class=\"card\"><b>Fee Structure</b>";
-for(var i=0;i<D.feeHeads.length;i++){
-var f=D.feeHeads[i];
-h+="<div class=\"row\"><span>"+esc(f.name)+"</span><span><b>"+money(f.amount)+"</b> "+
-"<button class=\"small\" onclick=\"editHead("+f.id+")\">Edit</button>"+
-"<button class=\"small red\" onclick=\"deleteHead("+f.id+")\">Delete</button></span></div><hr>";
-}
-var headObj=null;
-for(var j=0;j<D.feeHeads.length;j++){if(D.feeHeads[j].id===editHeadId){headObj=D.feeHeads[j];}}
-h+="<label>Fee Head</label><input id=\"h-name\" value=\""+esc(headObj?headObj.name:"")+"\" placeholder=\"Monthly Tuition Fee\">"+
-"<label>Amount</label><input id=\"h-amount\" type=\"number\" value=\""+esc(headObj?headObj.amount:"")+"\">"+
-"<button class=\"btn\" onclick=\"saveHead()\">Save Fee Head</button></div>";
-el("app").innerHTML=h;
-}
-function editHead(id){editHeadId=id;render();}
-function saveHead(){
-var name=el("h-name").value.trim();if(!name){alert("Please enter fee head");return;}
-var amount=Number(el("h-amount").value||0);
-if(editHeadId){for(var i=0;i<D.feeHeads.length;i++){if(D.feeHeads[i].id===editHeadId){D.feeHeads[i].name=name;D.feeHeads[i].amount=amount;}}editHeadId=0;}
-else{D.feeHeads.push({id:Date.now(),name:name,amount:amount});}
-save();render();
-}
-function deleteHead(id){
-if(!confirm("Delete this fee head?")){return;}
-var out=[];for(var i=0;i<D.feeHeads.length;i++){if(D.feeHeads[i].id!==id){out.push(D.feeHeads[i]);}}
-D.feeHeads=out;save();render();
-}function viewTransactions(){
-var t=null;
-for(var i=0;i<D.transactions.length;i++){if(D.transactions[i].id===editTxId){t=D.transactions[i];}}
-var h=head("Transactions");
-h+="<div class=\"card\"><b>"+(t?"Edit Transaction":"Add Transaction")+"</b>"+
-"<label>Type</label><select id=\"t-type\"><option"+(t&&t.type==="Received"?" selected":"")+">Received</option><option"+(t&&t.type==="Paid"?" selected":"")+">Paid</option></select>"+
-"<label>Category</label><input id=\"t-category\" value=\""+esc(t?t.category:"")+"\" placeholder=\"Salary, Rent, Utility, Donation\">"+
-"<label>From / To</label><input id=\"t-person\" value=\""+esc(t?t.person:"")+"\" placeholder=\"Staff, Vendor or Payer name\">"+
-"<label>Amount</label><input id=\"t-amount\" type=\"number\" value=\""+esc(t?t.amount:"")+"\">"+
-"<label>Payment Method</label><select id=\"t-method\">"+methodOptions(t?t.method:"Cash")+"</select>"+
-"<label>Note</label><input id=\"t-note\" value=\""+esc(t?t.note:"")+"\">"+
-"<button class=\"btn\" onclick=\"saveTransaction()\">Save Transaction</button></div>";
-h+="<div class=\"card\"><input placeholder=\"Search transactions\" value=\""+esc(txSearch)+"\" oninput=\"txSearch=this.value;txList()\">"+
-"<button class=\"chip"+(txFilter==="All"?" on":"")+"\" onclick=\"setTxFilter('All')\">All</button>"+
-"<button class=\"chip"+(txFilter==="Received"?" on":"")+"\" onclick=\"setTxFilter('Received')\">Received</button>"+
-"<button class=\"chip"+(txFilter==="Paid"?" on":"")+"\" onclick=\"setTxFilter('Paid')\">Paid</button></div><div id=\"txlist\"></div>";
-el("app").innerHTML=h;txList();
-}
-function setTxFilter(x){txFilter=x;render();}
-function txList(){
-var h="";var q=txSearch.toLowerCase();
-for(var i=D.transactions.length-1;i>=0;i--){
-var t=D.transactions[i];
-if(txFilter!=="All"&&t.type!==txFilter){continue;}
-var text=(t.person+" "+t.category+" "+t.voucher).toLowerCase();
-if(q&&text.indexOf(q)<0){continue;}
-h+="<div class=\"card\"><div class=\"row\"><div><b>"+(t.type==="Received"?"↓ From: ":"↑ To: ")+esc(t.person)+"</b>"+
-"<div class=\"muted\">"+esc(t.category)+" | "+esc(t.method)+" | "+esc(t.date)+"</div>"+
-"<div class=\"muted\">"+esc(t.voucher||"")+" "+esc(t.note||"")+"</div></div><b>"+money(t.amount)+"</b></div>"+
-"<p><button class=\"small\" onclick=\"editTransaction("+t.id+")\">Edit</button>"+
-"<button class=\"small red\" onclick=\"deleteTransaction("+t.id+")\">Delete</button></p></div>";
-}
-el("txlist").innerHTML=h||"<div class=\"card\">No transaction found.</div>";
-}function saveTransaction(){
-var category=el("t-category").value.trim();
-var person=el("t-person").value.trim();
-var amount=Number(el("t-amount").value||0);
-if(!category||!person||amount<=0){alert("Please complete all fields");return;}
-if(!editTxId&&category.toLowerCase()==="fee income"){alert("Please use Collect Fee for fee income");return;}
-if(editTxId){
-for(var i=0;i<D.transactions.length;i++){
-if(D.transactions[i].id===editTxId){
-var t=D.transactions[i];
-t.type=el("t-type").value;t.category=category;t.person=person;t.amount=amount;t.method=el("t-method").value;t.note=el("t-note").value.trim();
-if(t.paymentId){for(var j=0;j<D.payments.length;j++){if(D.payments[j].id===t.paymentId){D.payments[j].amount=amount;D.payments[j].method=t.method;}}}
-}
-}
-editTxId=0;
-}else{
-D.transactions.push({id:Date.now(),type:el("t-type").value,category:category,person:person,amount:amount,method:el("t-method").value,date:new Date().toLocaleDateString(),voucher:makeVoucher(),paymentId:0,note:el("t-note").value.trim()});
-}
-save();alert("Transaction saved");render();
-}
-function editTransaction(id){editTxId=id;render();window.scrollTo(0,0);}
-function deleteTransaction(id){
-if(!confirm("Delete this transaction?")){return;}
-var paymentId=0;var out=[];
-for(var i=0;i<D.transactions.length;i
+        const el = document.getElementById('saveStatus');
+        if (el) el.textContent = `${label} • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      } catch {
+        const el = document.getElementById('saveStatus');
+        if (el) el.textContent = 'Storage warning';
+      }
     }
-D.transactions=out;if(paymentId){var pout=[];for(var j=0;j<D.payments.length;j++){if(D.payments[j].id!==paymentId){pout.push(D.payments[j]);}}D.payments=pout;}save();render();
-save();render();}
-function viewDefaulters(){
-var h=head("Defaulters");
-var found=false;
-for(var i=0;i<D.students.length;i++){
-var s=D.students[i];var due=Number(s.fee||0)-paidByStudent(s.id);
-if(due>0){found=true;h+="<div class=\"card\"><b>"+esc(s.name)+"</b><div class=\"muted\">"+esc(s.cls)+" | Phone: "+esc(s.phone)+"</div><div>Outstanding: <b>"+money(due)+"</b></div></div>";}
-}
-if(!found){h+="<div class=\"card\">No defaulters.</div>";}
-el("app").innerHTML=h;
-}
-function openCard(id){cardStudentId=id;go("cards");}
-function viewCards(){
-var h=head("Fee Cards");
-if(D.students.length===0){el("app").innerHTML=h+"<div class=\"card\">No student available.</div>";return;}
-if(!cardStudentId){cardStudentId=D.students[0].id;}
-h+="<div class=\"card\"><label>Select Student</label><select onchange=\"cardStudentId=Number(this.value);render()\">"+studentOptions(cardStudentId)+"</select></div>";
-h+=feeCardHtml(studentById(cardStudentId));
-h+="<button class=\"btn\" onclick=\"printCard()\">Print / Share Fee Card</button>";
-el("app").innerHTML=h;
-}
-     function feeCardHtml(s){
-if(!s){return "";}
-var paid=paidByStudent(s.id);var due=Number(s.fee||0)-paid;
-var h="<div class=\"card\"><h2 style=\"text-align:center\">"+esc(D.schoolName)+"</h2><h3 style=\"text-align:center\">Student Fee Card</h3>"+
-"<div class=\"row\"><span>Student</span><b>"+esc(s.name)+"</b></div><hr>"+
-"<div class=\"row\"><span>Class</span><b>"+esc(s.cls)+"</b></div><hr>"+
-"<div class=\"row\"><span>Session</span><b>"+esc(D.session)+"</b></div><hr>"+
-"<div class=\"row\"><span>Total Fee</span><b>"+money(s.fee)+"</b></div><hr>"+
-"<div class=\"row\"><span>Paid</span><b>"+money(paid)+"</b></div><hr>"+
-"<div class=\"row\"><span>Balance</span><b>"+money(due)+"</b></div></div>";
-return h;
-}
-function printCard(){
-var s=studentById(cardStudentId);if(!s){return;}
-var w=window.open("","_blank");
-w.document.write("<html><body style=\"font-family:Arial;padding:20px\">"+feeCardHtml(s)+"<script>window.print()<\/script></body></html>");
-w.document.close();
-} 
-function viewSettings(){
-var h=head("Settings");
-h+="<div class=\"card\"><label>School Name</label><input id=\"set-school\" value=\""+esc(D.schoolName)+"\">"+
-"<label>Session</label><input id=\"set-session\" value=\""+esc(D.session)+"\">"+
-"<label>Currency</label><input id=\"set-currency\" value=\""+esc(D.currency)+"\">"+
-"<button class=\"btn\" onclick=\"saveSettings()\">Save Settings</button></div>";
-h+="<div class=\"card\"><b>Backup</b><p class=\"muted\">Download your data file and keep it safe.</p>"+
-"<button class=\"btn btnPurple\" onclick=\"exportData()\">Download Backup</button>"+
-"<label>Restore Backup</label><input type=\"file\" accept=\".json\" onchange=\"importData(this)\">"+
-"<button class=\"btn red\" onclick=\"resetData()\">Reset All Data</button></div>";
-el("app").innerHTML=h;
-}
-function saveSettings(){
-D.schoolName=el("set-school").value.trim()||"My School";
-D.session=el("set-session").value.trim();
-D.currency=el("set-currency").value.trim()||"Rs";
-save();alert("Settings saved");render();
-}
-function exportData(){
-var blob=new Blob([JSON.stringify(D)],{type:"application/json"});
-var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="school-backup.json";a.click();
-}
-function importData(input){
-var file=input.files[0];if(!file){return;}
-var reader=new FileReader();
-reader.onload=function(){try{D=JSON.parse(reader.result);save();alert("Backup restored");go("home");}catch(e){alert("Invalid backup file");}};
-reader.readAsText(file);
-}
-function resetData(){
-if(!confirm("Delete all data?")){return;}
-localStorage.removeItem("schoolAppData");location.reload();
-}
-render();
-</script>
+
+    function uid(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function nextVoucher() {
+      const n = String(db.voucherSeq++).padStart(4, '0');
+      return `RPS-${String(db.activeSession).slice(0, 4)}-${n}`;
+    }
+
+    function fmtRs(n) {
+      return `Rs. ${Number(n || 0).toLocaleString()}`;
+    }
+
+    function navigate(screen) {
+      if (navStack[navStack.length - 1] !== screen) {
+        navStack.push(screen);
+        try { history.pushState({ screen }, '', ''); } catch {}
+      }
+      render();
+    }
+
+    function goBack() {
+      if (navStack.length > 1) {
+        navStack.pop();
+        render();
+      } else {
+        confirmAction('Are you sure you want to exit?', () => {});
+      }
+    }
+
+    function goHome() {
+      navStack = ['dashboard'];
+      render();
+    }
+
+    window.addEventListener('popstate', () => {
+      if (navStack.length > 1) {
+        navStack.pop();
+        render();
+      }
+    });
+
+    window.addEventListener('beforeunload', () => saveDb('Auto-saved'));
+
+    function confirmAction(text, cb) {
+      pendingConfirmCb = cb;
+      document.getElementById('confirmText').textContent = text;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeConfirm() {
+      pendingConfirmCb = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+    document.getElementById('confirmOkBtn').onclick = () => {
+      const cb = pendingConfirmCb;
+      closeConfirm();
+      if (cb) cb();
+    };
+
+    function handleLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        db.logoBase64 = reader.result;
+        saveDb('Logo Saved Offline');
+        renderLogo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderLogo() {
+      const img = document.getElementById('logoImg');
+      const ph = document.getElementById('logoPlaceholder');
+      if (db.logoBase64) {
+        img.src = db.logoBase64;
+        img.style.display = 'block';
+        ph.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        ph.style.display = 'block';
+      }
+    }
+
+    function computeMetrics() {
+      const sessionStudents = db.students.filter(s => s.session === db.activeSession);
+      const totalStudents = sessionStudents.length;
+      const totalFee = sessionStudents.reduce((sum, s) => sum + Math.max(0, Number(s.annualFee || 0) - Number(s.discount || 0)), 0);
+
+      const sessionPayments = db.payments.filter(p => p.session === db.activeSession);
+      const totalCollected = sessionPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      const totalOutstanding = Math.max(0, totalFee - totalCollected);
+      const pct = totalFee > 0 ? Math.min(100, Math.round((totalCollected / totalFee) * 100)) : 0;
+
+      const sessionTx = db.transactions.filter(t => t.session === db.activeSession);
+      const moneyIn = sessionTx.filter(t => t.type === 'IN').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const moneyOut = sessionTx.filter(t => t.type === 'OUT').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const netCash = moneyIn - moneyOut;
+
+      return { totalStudents, totalFee, totalCollected, totalOutstanding, pct, moneyIn, moneyOut, netCash };
+    }
+
+    function subBar(title) {
+      return `
+        <div class="section-bar no-print" style="margin-bottom:10px;">
+          <div class="bar-left">
+            <button class="icon-btn" onclick="goBack()">← Back</button>
+            <span>${title}</span>
+          </div>
+          <div class="bar-right">
+            <button class="icon-btn" onclick="goHome()">🏠 Home</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      try {
+        renderLogo();
+        const screen = navStack[navStack.length - 1] || 'dashboard';
+        const m = computeMetrics();
+        const view = document.getElementById('appView');
+        const sessionOptions = db.sessions.map(s => `<option value="${escapeHtml(s)}" ${s === db.activeSession ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+
+        if (screen === 'dashboard') {
+          const recent = db.transactions.filter(t => t.session === db.activeSession).slice(-3).reverse();
+          view.innerHTML = `
+            <div class="card no-print">
+              <div class="grid-3" style="margin-bottom:8px;">
+                <button class="nav-btn" onclick="navigate('dashboard')"><span>⏱</span>Dashboard</button>
+                <button class="nav-btn" onclick="navigate('students')"><span>👥</span>Students</button>
+                <button class="nav-btn" onclick="navigate('classes')"><span>🎓</span>Classes</button>
+              </div>
+              <div class="grid-2">
+                <button class="nav-btn" onclick="navigate('feecards')"><span>🪪</span>Fee Cards</button>
+                <button class="nav-btn finance-btn" onclick="navigate('finance')"><span>🪙</span>Finance</button>
+              </div>
+            </div>
+
+            <div class="card no-print">
+              <div class="section-bar">
+                <div class="bar-left"><span>🪙</span><span>Finance</span></div>
+                <select class="session-select" onchange="db.activeSession=this.value;saveDb('Session Updated');render();">${sessionOptions}</select>
+              </div>
+
+              <div class="grid-2" style="margin-top:10px;">
+                <div class="kpi kpi-blue"><div class="kpi-label">Total Students</div><div class="kpi-val">${m.totalStudents}</div></div>
+                <div class="kpi kpi-lavender"><div class="kpi-label">Total Fee</div><div class="kpi-val">${fmtRs(m.totalFee)}</div></div>
+                <div class="kpi kpi-green"><div class="kpi-label">Total Collected</div><div class="kpi-val">${fmtRs(m.totalCollected)} (${m.pct}%)</div></div>
+                <div class="kpi kpi-rose"><div class="kpi-label">Total Outstanding</div><div class="kpi-val">${fmtRs(m.totalOutstanding)}</div></div>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-meta"><span>💰 Fee Collection Progress</span><span>${m.pct}%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${m.pct}%"></div></div>
+              </div>
+
+              <div class="cash-strip">
+                <div class="cash-box" style="color:#1B7A3E;">In: ${fmtRs(m.moneyIn)}</div>
+                <div class="cash-box" style="color:#9E1B32;">Out: ${fmtRs(m.moneyOut)}</div>
+                <div class="cash-box" style="color:#0A4DA2;">Net: ${fmtRs(m.netCash)}</div>
+              </div>
+
+              <div class="grid-4" style="margin-top:10px;">
+                <button class="quick-tile" onclick="navigate('collect')">Collect Fee</button>
+                <button class="quick-tile" onclick="navigate('reports')">Fee Report</button>
+                <button class="quick-tile" onclick="navigate('defaulters')">Defaulters</button>
+                <button class="quick-tile" onclick="navigate('transactions')">Transactions</button>
+              </div>
+            </div>
+
+            <div class="card no-print">
+              <div style="font-weight:800;font-size:13px;margin-bottom:6px;">Recent Activity</div>
+              ${recent.length ? recent.map(t => `
+                <div class="list-item">
+                  <span class="badge ${t.type === 'IN' ? 'badge-in' : 'badge-out'}">${t.type === 'IN' ? '↓ From' : '↑ To'}: ${escapeHtml(t.party)}</span>
+                  <div style="font-size:12px;font-weight:700;margin-top:4px;">${fmtRs(t.amount)} • ${escapeHtml(t.category)}</div>
+                </div>
+              `).join('') : '<div style="font-size:12px;color:#64748B;">No transactions yet.</div>'}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'finance') {
+          const tiles = [
+            { id: 'reports', bg: '#E7EFFA', icon: '📊', title: 'Finance Dashboard', sub: 'Overview & Summary' },
+            { id: 'collect', bg: '#E4F5E6', icon: '💵', title: 'Collect Fee', sub: 'Receive Student Fee' },
+            { id: 'feecards', bg: '#ECE6FA', icon: '🪪', title: 'Fee Cards', sub: 'View / Print Fee Card' },
+            { id: 'reports', bg: '#FDF1E2', icon: '📈', title: 'Fee Report', sub: 'Collection & Dues Reports' },
+            { id: 'defaulters', bg: '#FCE8EC', icon: '⚠️', title: 'Defaulters', sub: 'Students with Due Fee' },
+            { id: 'transactions', bg: '#E8F1FC', icon: '🔁', title: 'Transactions', sub: 'From / To Ledger' },
+            { id: 'classes', bg: '#E3F4EE', icon: '🪙', title: 'Fee Structure', sub: 'Define Classes & Fees' },
+            { id: 'settings', bg: '#EFE8FC', icon: '⚙️', title: 'Finance Settings', sub: 'Sessions, Staff & Backup' }
+          ];
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Finance')}
+              <div class="grid-2">
+                ${tiles.map(t => `
+                  <div class="pastel-tile" style="background:${t.bg}" onclick="navigate('${t.id}')">
+                    <div style="font-size:22px;">${t.icon}</div>
+                    <div class="pastel-title">${t.title}</div>
+                    <div class="pastel-sub">${t.sub}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'classes') {
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Classes & Fee Structure')}
+              <div class="form-row">
+                <input id="clsName" placeholder="Class Name (e.g. Class 2)" />
+                <input id="clsSection" placeholder="Section (e.g. A)" />
+              </div>
+              <div class="form-row single">
+                <input id="clsFee" type="number" placeholder="Monthly Fee (Rs.)" />
+              </div>
+              <button class="btn btn-primary" onclick="addClass()">+ Save Class</button>
+              ${db.classes.map(c => `
+                <div class="list-item">
+                  <div style="font-weight:800;">${escapeHtml(c.name)} (${escapeHtml(c.section)})</div>
+                  <div style="font-size:12px;color:#475569;">Monthly Fee: ${fmtRs(c.monthlyFee)}</div>
+                  <div class="row-actions">
+                    <button class="btn btn-soft" onclick="editClass('${c.id}')">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteClass('${c.id}')">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'students') {
+          const clsOpts = db.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)} - ${escapeHtml(c.section)}</option>`).join('');
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Students')}
+              <div class="form-row">
+                <input id="stName" placeholder="Student Name" />
+                <input id="stFather" placeholder="Father's Name" />
+              </div>
+              <div class="form-row">
+                <input id="stRoll" placeholder="Roll / GR No." />
+                <select id="stClass">${clsOpts}</select>
+              </div>
+              <div class="form-row">
+                <input id="stPhone" placeholder="Phone / WhatsApp" />
+                <input id="stDiscount" type="number" placeholder="Discount (Rs.)" value="0" />
+              </div>
+              <button class="btn btn-primary" onclick="addStudent()">+ Add Student</button>
+
+              ${db.students.filter(s => s.session === db.activeSession).map(s => {
+                const cls = db.classes.find(c => c.id === s.classId);
+                const paid = getStudentPaid(s.id);
+                const due = Math.max(0, Number(s.annualFee || 0) - Number(s.discount || 0) - paid);
+                return `
+                  <div class="list-item">
+                    <div style="font-weight:800;">${escapeHtml(s.name)} <span style="font-weight:500;font-size:12px;">(#${escapeHtml(s.rollNo)})</span></div>
+                    <div style="font-size:12px;color:#475569;">${cls ? escapeHtml(cls.name) : ''} • Paid: ${fmtRs(paid)} • Due: ${fmtRs(due)}</div>
+                    <div class="row-actions">
+                      <button class="btn btn-soft" onclick="editStudent('${s.id}')">Edit</button>
+                      <button class="btn btn-danger" onclick="deleteStudent('${s.id}')">Delete</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'collect') {
+          const list = db.students.filter(s => s.session === db.activeSession);
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Collect Fee (Auto-Syncs Income)')}
+              <div class="form-row single">
+                <select id="payStudent">
+                  ${list.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (#${escapeHtml(s.rollNo)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-row">
+                <input id="payAmount" type="number" placeholder="Amount (Rs.)" />
+                <select id="payMethod">
+                  <option>Cash</option>
+                  <option>Bank Transfer</option>
+                  <option>EasyPaisa</option>
+                  <option>JazzCash</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <input id="payDate" type="date" value="${new Date().toISOString().slice(0,10)}" />
+                <input id="payNote" placeholder="Remarks (e.g. Dec Fee)" />
+              </div>
+              <button class="btn btn-success" onclick="collectFee()">Confirm & Sync to Transactions</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'transactions') {
+          const list = db.transactions
+            .filter(t => t.session === db.activeSession)
+            .filter(t => db.txFilter === 'ALL' ? true : t.type === db.txFilter)
+            .filter(t => !db.txSearch ? true : `${t.party} ${t.category} ${t.voucher}`.toLowerCase().includes(db.txSearch.toLowerCase()))
+            .slice().reverse();
+          const staffOpts = db.staff.map(st => `<option value="${escapeHtml(st)}"></option>`).join('');
+
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Transactions (From / To)')}
+              <div class="cash-strip" style="margin-bottom:8px;">
+                <div class="cash-box" style="color:#1B7A3E;">Received: ${fmtRs(m.moneyIn)}</div>
+                <div class="cash-box" style="color:#9E1B32;">Paid: ${fmtRs(m.moneyOut)}</div>
+                <div class="cash-box" style="color:#0A4DA2;">Net Cash: ${fmtRs(m.netCash)}</div>
+              </div>
+
+              <div class="form-row">
+                <select id="txType">
+                  <option value="OUT">Money Out (Paid To)</option>
+                  <option value="IN">Money In (Received From)</option>
+                </select>
+                <input id="txCategory" placeholder="Category (e.g. Salary, Bill)" />
+              </div>
+              <div class="form-row">
+                <input id="txParty" list="staffList" placeholder="Person / Vendor / Payer" />
+                <datalist id="staffList">${staffOpts}</datalist>
+                <input id="txAmount" type="number" placeholder="Amount (Rs.)" />
+              </div>
+              <div class="form-row">
+                <select id="txMethod">
+                  <option>Cash</option>
+                  <option>Bank Transfer</option>
+                  <option>EasyPaisa</option>
+                  <option>JazzCash</option>
+                </select>
+                <input id="txDate" type="date" value="${new Date().toISOString().slice(0,10)}" />
+              </div>
+              <button class="btn btn-primary" onclick="addManualTx()">+ Save Transaction</button>
+
+              <div class="form-row" style="margin-top:10px;">
+                <select onchange="db.txFilter=this.value;render();">
+                  <option value="ALL" ${db.txFilter==='ALL'?'selected':''}>All</option>
+                  <option value="IN" ${db.txFilter==='IN'?'selected':''}>Received (In)</option>
+                  <option value="OUT" ${db.txFilter==='OUT'?'selected':''}>Paid (Out)</option>
+                </select>
+                <input placeholder="Search party / voucher..." value="${escapeHtml(db.txSearch)}" oninput="db.txSearch=this.value;render();" />
+              </div>
+
+              ${list.map(t => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="badge ${t.type === 'IN' ? 'badge-in' : 'badge-out'}">${t.type === 'IN' ? '↓ From' : '↑ To'}: ${escapeHtml(t.party)}</span>
+                    <strong style="font-size:13px;">${fmtRs(t.amount)}</strong>
+                  </div>
+                  <div style="font-size:11.5px;color:#475569;margin-top:4px;">${escapeHtml(t.category)} • ${escapeHtml(t.method)} • ${escapeHtml(t.voucher)} • ${t.date}</div>
+                  <div class="row-actions">
+                    <button class="btn btn-soft" onclick="editTx('${t.id}')">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteTx('${t.id}')">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'defaulters') {
+          const rows = db.students.filter(s => s.session === db.activeSession).map(s => {
+            const netFee = Math.max(0, Number(s.annualFee || 0) - Number(s.discount || 0));
+            const due = Math.max(0, netFee - getStudentPaid(s.id));
+            return { s, due };
+          }).filter(x => x.due > 0);
+
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Defaulters & Reminders')}
+              ${rows.length ? rows.map(({ s, due }) => {
+                const msg = `Rizwan Public School (${db.activeSession}): Fee reminder for ${s.name} (Roll #${s.rollNo}). Pending dues: Rs. ${due.toLocaleString()}.`;
+                return `
+                  <div class="list-item">
+                    <div style="font-weight:800;">${escapeHtml(s.name)} (#${escapeHtml(s.rollNo)})</div>
+                    <div style="font-size:12px;color:#9E1B32;font-weight:700;">Due: ${fmtRs(due)}</div>
+                    <div class="row-actions">
+                      <button class="btn btn-success" onclick="copyReminder('${encodeURIComponent(msg)}')">Copy Reminder</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div style="font-size:12px;color:#64748B;">No defaulters in this session.</div>'}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'feecards') {
+          const list = db.students.filter(s => s.session === db.activeSession);
+          const selected = list.find(s => s.id === db.selectedCardStudentId) || list[0];
+          const cls = selected ? db.classes.find(c => c.id === selected.classId) : null;
+          const netFee = selected ? Math.max(0, Number(selected.annualFee || 0) - Number(selected.discount || 0)) : 0;
+          const paid = selected ? getStudentPaid(selected.id) : 0;
+          const due = Math.max(0, netFee - paid);
+          const status = !selected ? 'DUE' : due === 0 ? 'PAID' : paid > 0 ? 'PARTIAL' : 'DUE';
+
+          view.innerHTML = `
+            <div class="card">
+              <div class="no-print">${subBar('Fee Card')}</div>
+              <div class="form-row no-print">
+                <select onchange="db.selectedCardStudentId=this.value;render();">
+                  ${list.map(s => `<option value="${s.id}" ${selected && s.id===selected.id?'selected':''}>${escapeHtml(s.name)} (#${escapeHtml(s.rollNo)})</option>`).join('')}
+                </select>
+                <button class="btn btn-primary" onclick="window.print()">Print Card</button>
+              </div>
+              ${selected ? `
+                <div class="fee-card-preview">
+                  <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #0A4DA2;padding-bottom:8px;">
+                    ${db.logoBase64 ? `<img src="${db.logoBase64}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;">` : '🏫'}
+                    <div>
+                      <div class="title-3d" style="font-size:18px;">Rizwan Public School</div>
+                      <div style="font-size:11px;font-weight:700;">Official Fee Card • Session ${escapeHtml(db.activeSession)}</div>
+                    </div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-top:8px;">
+                    <div><strong>Student:</strong> ${escapeHtml(selected.name)}</div>
+                    <div><strong>Roll No:</strong> ${escapeHtml(selected.rollNo)}</div>
+                    <div><strong>Father:</strong> ${escapeHtml(selected.father)}</div>
+                    <div><strong>Class:</strong> ${cls ? escapeHtml(cls.name) : '-'}</div>
+                  </div>
+                  <table class="fee-table">
+                    <tr><th>Net Fee</th><th>Paid</th><th>Balance Due</th><th>Status</th></tr>
+                    <tr><td>${fmtRs(netFee)}</td><td>${fmtRs(paid)}</td><td>${fmtRs(due)}</td><td><strong>${status}</strong></td></tr>
+                  </table>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:18px;color:#475569;">
+                    <span>Prepared By: _____________</span>
+                    <span>Principal / Stamp: _____________</span>
+                  </div>
+                </div>
+              ` : '<div style="font-size:12px;color:#64748B;">Add a student to generate a Fee Card.</div>'}
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'reports') {
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Finance Report')}
+              <div class="grid-2">
+                <div class="kpi kpi-green"><div class="kpi-label">Total Income (Ledger)</div><div class="kpi-val">${fmtRs(m.moneyIn)}</div></div>
+                <div class="kpi kpi-rose"><div class="kpi-label">Total Expenses</div><div class="kpi-val">${fmtRs(m.moneyOut)}</div></div>
+                <div class="kpi kpi-blue"><div class="kpi-label">Net Cash in Hand</div><div class="kpi-val">${fmtRs(m.netCash)}</div></div>
+                <div class="kpi kpi-lavender"><div class="kpi-label">Collection Rate</div><div class="kpi-val">${m.pct}%</div></div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (screen === 'settings') {
+          view.innerHTML = `
+            <div class="card">
+              ${subBar('Finance Settings & Offline Backup')}
+              <div class="form-row">
+                <input id="newSession" placeholder="New Session (e.g. 2027-28)" />
+                <button class="btn btn-primary" onclick="addSession()">+ Session</button>
+              </div>
+              <div class="form-row">
+                <input id="newStaff" placeholder="Add Staff / Vendor Name" />
+                <button class="btn btn-soft" onclick="addStaff()">+ Payee</button>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn-success" onclick="exportBackup()">Export JSON Backup</button>
+                <button class="btn btn-soft" onclick="document.getElementById('restoreInput').click()">Import JSON Restore</button>
+                <input id="restoreInput" type="file" accept="application/json" style="display:none;" onchange="importBackup(event)" />
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('appView').innerHTML = `<div class="card" style="color:#9E1B32;font-size:12px;">Render Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function getStudentPaid(studentId) {
+      return db.payments.filter(p => p.studentId === studentId && p.session === db.activeSession)
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    }
+
+    function addClass() {
+      const name = document.getElementById('clsName').value.trim();
+      const section = document.getElementById('clsSection').value.trim() || 'A';
+      const monthlyFee = Number(document.getElementById('clsFee').value || 0);
+      if (!name || monthlyFee <= 0) return;
+      db.classes.push({ id: uid('cls'), name, section, monthlyFee });
+      saveDb('Class Saved');
+      render();
+    }
+
+    function editClass(id) {
+      const c = db.classes.find(x => x.id === id);
+      if (!c) return;
+      const name = prompt('Class Name:', c.name);
+      if (!name) return;
+      const monthlyFee = Number(prompt('Monthly Fee (Rs.):', c.monthlyFee) || c.monthlyFee);
+      c.name = name.trim();
+      c.monthlyFee = monthlyFee;
+      saveDb('Class Updated');
+      render();
+    }
+
+    function deleteClass(id) {
+      confirmAction('Delete this class?', () => {
+        db.classes = db.classes.filter(x => x.id !== id);
+        saveDb('Class Deleted');
+        render();
+      });
+    }
+
+    function addStudent() {
+      const name = document.getElementById('stName').value.trim();
+      const father = document.getElementById('stFather').value.trim();
+      const rollNo = document.getElementById('stRoll').value.trim() || 'N/A';
+      const classId = document.getElementById('stClass').value;
+      const phone = document.getElementById('stPhone').value.trim();
+      const discount = Number(document.getElementById('stDiscount').value || 0);
+      const cls = db.classes.find(c => c.id === classId);
+      if (!name) return;
+      const annualFee = Number(cls && cls.monthlyFee ? cls.monthlyFee : 0) * 12;
+      db.students.push({ id: uid('st'), session: db.activeSession, name, father, rollNo, classId, phone, discount, annualFee });
+      saveDb('Student Saved');
+      render();
+    }
+
+    function editStudent(id) {
+      const s = db.students.find(x => x.id === id);
+      if (!s) return;
+      const name = prompt('Student Name:', s.name);
+      if (!name) return;
+      const discount = Number(prompt('Discount (Rs.):', s.discount) || 0);
+      s.name = name.trim();
+      s.discount = discount;
+      saveDb('Student Updated');
+      render();
+    }
+
+    function deleteStudent(id) {
+      confirmAction('Delete this student and related payments?', () => {
+        const removedPaymentIds = db.payments.filter(p => p.studentId === id).map(p => p.id);
+        db.payments = db.payments.filter(p => p.studentId !== id);
+        db.transactions = db.transactions.filter(t => !removedPaymentIds.includes(t.paymentId));
+        db.students = db.students.filter(s => s.id !== id);
+        saveDb('Student Deleted');
+        render();
+      });
+    }
+
+    function collectFee() {
+      const studentId = document.getElementById('payStudent').value;
+      const amount = Number(document.getElementById('payAmount').value || 0);
+      const method = document.getElementById('payMethod').value;
+      const date = document.getElementById('payDate').value;
+      const note = document.getElementById('payNote').value.trim() || 'Student Fee';
+      const st = db.students.find(s => s.id === studentId);
+      if (!st || amount <= 0) return;
+
+      const voucher = nextVoucher();
+      const paymentId = uid('pay');
+      db.payments.push({ id: paymentId, session: db.activeSession, studentId, amount, method, date, voucher, note });
+
+      const cls = db.classes.find(c => c.id === st.classId);
+      db.transactions.push({
+        id: uid('tx'),
+        paymentId,
+        session: db.activeSession,
+        type: 'IN',
+        category: 'Fee Income',
+        party: `${st.name} (${cls ? cls.name : ''} #${st.rollNo})`,
+        amount,
+        method,
+        date,
+        voucher,
+        note
+      });
+
+      saveDb('Fee Collected & Synced');
+      goBack();
+    }
+
+    function addManualTx() {
+      const type = document.getElementById('txType').value;
+      const category = document.getElementById('txCategory').value.trim() || (type === 'IN' ? 'Misc. Income' : 'Expense');
+      const party = document.getElementById('txParty').value.trim();
+      const amount = Number(document.getElementById('txAmount').value || 0);
+      const method = document.getElementById('txMethod').value;
+      const date = document.getElementById('txDate').value;
+      if (!party || amount <= 0) return;
+
+      if (type === 'IN' && /fee/i.test(category)) {
+        alert('Use "Collect Fee" for student fee income to avoid double-counting.');
+        return;
+      }
+
+      db.transactions.push({
+        id: uid('tx'),
+        paymentId: null,
+        session: db.activeSession,
+        type,
+        category,
+        party,
+        amount,
+        method,
+        date,
+        voucher: nextVoucher(),
+        note: ''
+      });
+      saveDb('Transaction Saved');
+      render();
+    }
+
+    function editTx(id) {
+      const t = db.transactions.find(x => x.id === id);
+      if (!t) return;
+      const party = prompt(t.type === 'IN' ? 'Received From:' : 'Paid To:', t.party);
+      if (!party) return;
+      const amount = Number(prompt('Amount (Rs.):', t.amount) || t.amount);
+      t.party = party.trim();
+      t.amount = amount;
+      if (t.paymentId) {
+        const p = db.payments.find(x => x.id === t.paymentId);
+        if (p) p.amount = amount;
+      }
+      saveDb('Transaction Updated');
+      render();
+    }
+
+    function deleteTx(id) {
+      confirmAction('Delete this transaction?', () => {
+        const t = db.transactions.find(x => x.id === id);
+        if (t && t.paymentId) db.payments = db.payments.filter(p => p.id !== t.paymentId);
+        db.transactions = db.transactions.filter(x => x.id !== id);
+        saveDb('Transaction Deleted');
+        render();
+      });
+    }
+
+    function addSession() {
+      const s = document.getElementById('newSession').value.trim();
+      if (!s || db.sessions.includes(s)) return;
+      db.sessions.unshift(s);
+      db.activeSession = s;
+      saveDb('Session Added');
+      render();
+    }
+
+    function addStaff() {
+      const name = document.getElementById('newStaff').value.trim();
+      if (!name || db.staff.includes(name)) return;
+      db.staff.push(name);
+      saveDb('Payee Added');
+      render();
+    }
+
+    function copyReminder(encoded) {
+      const text = decodeURIComponent(encoded);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+      alert('Reminder copied:\n' + text);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rps-fee-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          db = { ...clone(DEFAULT_DB), ...JSON.parse(reader.result) };
+          saveDb('Backup Restored');
+          render();
+        } catch {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    try { history.replaceState({ screen: 'dashboard' }, '', ''); } catch {}
+    render();
+  </script>
 </body>
 </html>
